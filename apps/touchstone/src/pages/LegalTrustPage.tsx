@@ -13,6 +13,35 @@ export const LegalTrustPage: React.FC<LegalTrustPageProps> = ({ onDataDeleted })
   const [unsubChecked, setUnsubChecked] = useState(false);
   const [receipt, setReceipt] = useState<string | null>(null);
   const [unsubStatus, setUnsubStatus] = useState<string | null>(null);
+  const [contactEmail, setContactEmail] = useState('');
+  const [contactMsg, setContactMsg] = useState('');
+  const [contactBusy, setContactBusy] = useState(false);
+  const [contactStatus, setContactStatus] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const handleContactSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setContactBusy(true);
+    setContactStatus(null);
+    try {
+      const resp = await fetch('/api/telemetry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'error',
+          path: '/contact-inquiry',
+          message: `Contact from ${contactEmail}: ${contactMsg.slice(0, 220)}`
+        })
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      setContactEmail('');
+      setContactMsg('');
+      setContactStatus({ ok: true, text: 'Message received. We will reply via email.' });
+    } catch (err) {
+      setContactStatus({ ok: false, text: `Could not send message: ${(err as Error).message}` });
+    } finally {
+      setContactBusy(false);
+    }
+  };
 
   const handleDeleteRequest = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -222,7 +251,45 @@ export const LegalTrustPage: React.FC<LegalTrustPageProps> = ({ onDataDeleted })
           </div>
 
           <div style={{ paddingTop: 16, borderTop: '1px solid rgba(255,255,255,0.14)' }}>
-            <h3 style={{ margin: '0 0 8px', fontSize: 18 }}>9. Accessibility Statement</h3>
+            <h3 style={{ margin: '0 0 8px', fontSize: 18 }}>9. Contact Support</h3>
+            <form onSubmit={handleContactSubmit} style={{ display: 'grid', gap: 10 }}>
+              <div>
+                <label htmlFor="contact-email" className="sr-only">Your email</label>
+                <input
+                  id="contact-email"
+                  type="email"
+                  value={contactEmail}
+                  onChange={(e) => setContactEmail(e.target.value)}
+                  placeholder="Your email address"
+                  required
+                  style={{ width: '100%', minHeight: 42, padding: '0 12px', borderRadius: 10, border: '1px solid rgba(255,255,255,0.22)', background: 'rgba(11,13,16,0.75)', color: '#fff', fontSize: 14 }}
+                />
+              </div>
+              <div>
+                <label htmlFor="contact-msg" className="sr-only">Message</label>
+                <textarea
+                  id="contact-msg"
+                  rows={2}
+                  value={contactMsg}
+                  onChange={(e) => setContactMsg(e.target.value)}
+                  placeholder="How can we help?"
+                  required
+                  style={{ width: '100%', padding: 12, borderRadius: 10, border: '1px solid rgba(255,255,255,0.22)', background: 'rgba(11,13,16,0.75)', color: '#fff', fontSize: 14 }}
+                />
+              </div>
+              <button type="submit" className="btn primary" disabled={contactBusy}>
+                {contactBusy ? 'Sending…' : 'Send Message'}
+              </button>
+              {contactStatus && (
+                <p role={contactStatus.ok ? 'status' : 'alert'} style={{ margin: 0, fontSize: 13, color: contactStatus.ok ? 'var(--mint)' : 'var(--rose)' }}>
+                  {contactStatus.text}
+                </p>
+              )}
+            </form>
+          </div>
+
+          <div style={{ paddingTop: 16, borderTop: '1px solid rgba(255,255,255,0.14)' }}>
+            <h3 style={{ margin: '0 0 8px', fontSize: 18 }}>10. Accessibility Statement</h3>
             <p style={{ color: 'var(--text-78)', fontSize: 14, margin: 0 }}>
               Full keyboard navigation, visible 3 px focus rings, skip link, WCAG AA contrast scrims on glass surfaces,
               44 px minimum touch targets, <span className="mono">aria-live</span> status regions, and{' '}

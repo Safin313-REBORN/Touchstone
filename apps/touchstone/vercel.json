@@ -5,7 +5,7 @@
   "outputDirectory": ".",
   "rewrites": [
     {
-      "source": "/((?!api/|assets/|agents/|runtime/|passport/|agent-manifest\\.json|links\\.json|favicon\\.svg|og-image\\.png|sitemap\\.xml|robots\\.txt|llms\\.txt).*)",
+      "source": "/((?!api/|assets/|agents/|runtime/|passport/|agent-manifest\\.json|links\\.json|favicon\\.svg|og-image\\.png|og-image\\.jpg|sitemap\\.xml|robots\\.txt|llms\\.txt).*)",
       "destination": "/index.html"
     }
   ],
