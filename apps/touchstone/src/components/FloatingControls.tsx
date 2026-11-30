@@ -1,6 +1,11 @@
 import React, { useEffect, useState } from 'react';
 
-export const FloatingControls: React.FC = () => {
+interface FloatingControlsProps {
+  chatOpen?: boolean;
+  onToggleChat?: () => void;
+}
+
+export const FloatingControls: React.FC<FloatingControlsProps> = ({ chatOpen, onToggleChat }) => {
   const [showTop, setShowTop] = useState(false);
 
   useEffect(() => {
@@ -87,6 +92,34 @@ export const FloatingControls: React.FC = () => {
         <span aria-hidden="true">✉</span>
         <span>Contact</span>
       </a>
+      {onToggleChat && !chatOpen && (
+        <button
+          type="button"
+          className="glass"
+          aria-label="Open Touchstone AI agentic assistant"
+          aria-expanded={Boolean(chatOpen)}
+          onClick={onToggleChat}
+          style={{
+            minWidth: 44,
+            minHeight: 44,
+            padding: '0 16px',
+            borderRadius: 999,
+            border: '1px solid rgba(60, 203, 154, 0.55)',
+            background: 'linear-gradient(135deg, rgba(60, 203, 154, 0.24), rgba(91, 140, 255, 0.24))',
+            color: 'var(--text-100)',
+            cursor: 'pointer',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 8,
+            fontWeight: 700,
+            fontSize: 13,
+            boxShadow: '0 8px 24px rgba(60, 203, 154, 0.2)'
+          }}
+        >
+          <span aria-hidden="true" style={{ color: 'var(--mint)' }}>✦</span>
+          <span>Ask AI</span>
+        </button>
+      )}
     </div>
   );
 };

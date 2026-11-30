@@ -34,6 +34,7 @@ const DocsKitPage = lazy(() => import('./pages/DocsKitPage').then((m) => ({ defa
 const LegalTrustPage = lazy(() => import('./pages/LegalTrustPage').then((m) => ({ default: m.LegalTrustPage })));
 const AccountPage = lazy(() => import('./pages/AccountPage').then((m) => ({ default: m.AccountPage })));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
+const AgentChatbot = lazy(() => import('./components/AgentChatbot').then((m) => ({ default: m.AgentChatbot })));
 
 function getInitialRoute(): RouteId {
   return parseLocationToRoute(window.location.pathname, window.location.hash);
@@ -49,6 +50,7 @@ export const App: React.FC = () => {
     }
   });
   const [searchOpen, setSearchOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [metaballs, setMetaballs] = useState(() =>
@@ -380,7 +382,21 @@ export const App: React.FC = () => {
         </footer>
       </div>
 
-      <FloatingControls />
+      <FloatingControls chatOpen={chatOpen} onToggleChat={() => setChatOpen((o) => !o)} />
+      <Suspense fallback={null}>
+        {chatOpen && (
+          <AgentChatbot
+            open={chatOpen}
+            onClose={() => setChatOpen(false)}
+            currentRoute={route}
+            report={report || undefined}
+            graph={graph}
+            byok={byok}
+            onNavigate={navigate}
+            onStartAudit={handleRunAudit}
+          />
+        )}
+      </Suspense>
       <OnboardingModal forceOpen={onboardingOpen} isLanding={route === 'landing'} onCloseForce={() => setOnboardingOpen(false)} onNavigate={navigate} />
       <SiteSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} onNavigate={navigate} />
       <CookieBanner onNavigate={navigate} />
