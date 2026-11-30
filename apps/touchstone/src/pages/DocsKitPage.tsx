@@ -51,6 +51,79 @@ export const DocsKitPage: React.FC<DocsKitPageProps> = ({ mode, onNavigate }) =>
         {mode === 'kit' ? 'Reusable packages, API & MCP backend' : 'Trained threat corpus, benchmarks & intel store'}
       </h1>
 
+      {mode === 'kit' && (
+        <section aria-label="Touchstone tools and services by sector" className="glass" style={{ padding: 24, marginBottom: 24 }}>
+          <p className="eyebrow">Ecosystem Directory · By Sector</p>
+          <h2 style={{ margin: '0 0 16px', fontSize: 22 }}>All Touchstone Tools & Services</h2>
+          <div className="grid-2" style={{ gap: 16 }}>
+            {[
+              {
+                sector: '1. Auditing & Security Verification',
+                items: [
+                  { label: 'Audit Console', url: 'https://touchstone-chi-two.vercel.app/audit', desc: 'Consent-gated browser auditor' },
+                  { label: 'Runtime Gauntlet', url: 'https://touchstone-chi-two.vercel.app/gauntlet', desc: '9 hostile & valid fail-closed fixtures' },
+                  { label: 'Passport & Verifier', url: 'https://touchstone-chi-two.vercel.app/passport', desc: 'Ed25519-signed & SHA-256 pinned certificates' }
+                ]
+              },
+              {
+                sector: '2. Reference Open Agentic Origins',
+                items: [
+                  { label: 'Harbor Travel Origin', url: 'https://touchstone-harbor-travel.vercel.app/', desc: 'Valid multi-agent travel concierge' },
+                  { label: 'Gauntlet Fixtures Origin', url: 'https://touchstone-fixtures.vercel.app/', desc: 'Hostile & valid test manifests' },
+                  { label: 'Touchstone Desk Agent', url: 'https://touchstone-chi-two.vercel.app/agents/touchstone_desk', desc: 'Self-published MVP Profile 0.2 manifest' }
+                ]
+              },
+              {
+                sector: '3. Serverless REST & MCP APIs',
+                items: [
+                  { label: 'MCP Server (JSON-RPC)', url: 'https://touchstone-chi-two.vercel.app/api/mcp', desc: 'Model Context Protocol tool endpoint' },
+                  { label: 'Server Audit API', url: 'https://touchstone-chi-two.vercel.app/api/audit', desc: 'SSRF-protected remote manifest auditor' },
+                  { label: 'Passport Verifier API', url: 'https://touchstone-chi-two.vercel.app/api/verify-passport', desc: 'Cryptographic Ed25519 signature verifier' },
+                  { label: 'Knowledge & Corpus APIs', url: 'https://touchstone-chi-two.vercel.app/api/knowledge', desc: 'MVP Profile 0.2 rules & threat signatures' }
+                ]
+              },
+              {
+                sector: '4. Developer Kit, Docs & Source',
+                items: [
+                  { label: 'Docs & Threat Corpus', url: 'https://touchstone-chi-two.vercel.app/docs', desc: 'Rule search, benchmarks & IndexedDB export' },
+                  { label: 'Trust & Legal Center', url: 'https://touchstone-chi-two.vercel.app/legal', desc: 'Privacy, Terms, Cookies & Data Deletion' },
+                  { label: 'GitHub Repository', url: 'https://github.com/Safin313-REBORN/Touchstone', desc: '@touchstone/core, @touchstone/gauntlet & web' }
+                ]
+              }
+            ].map((group) => (
+              <div
+                key={group.sector}
+                style={{
+                  padding: 16,
+                  borderRadius: 16,
+                  background: 'rgba(255,255,255,0.04)',
+                  border: '1px solid rgba(255,255,255,0.12)'
+                }}
+              >
+                <div style={{ fontWeight: 700, fontSize: 15, color: 'var(--mint)', marginBottom: 10 }}>
+                  {group.sector}
+                </div>
+                <div style={{ display: 'grid', gap: 10 }}>
+                  {group.items.map((item) => (
+                    <div key={item.label} style={{ fontSize: 13 }}>
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{ fontWeight: 600, color: 'var(--text-100)', textDecoration: 'underline' }}
+                      >
+                        {item.label}
+                      </a>
+                      <div style={{ fontSize: 12, color: 'var(--text-60)' }}>{item.desc}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Stored Data & Corpus Metrics */}
       <div className="grid-4" style={{ marginBottom: 24 }}>
         <div className="glass" style={{ padding: 20 }}>
