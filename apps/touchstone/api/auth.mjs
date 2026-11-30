@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { rateLimit, setCors } from './_lib.mjs';
+import { logEvent, rateLimit, setStrictCors } from './_lib.mjs';
 
 const SECRET = process.env.TOUCHSTONE_AUTH_SECRET || crypto.randomBytes(32).toString('hex');
 const usersByEmail = new Map();
@@ -62,9 +62,12 @@ function clearSessionCookie(res) {
 }
 
 export default function handler(req, res) {
-  setCors(res);
+  setStrictCors(req, res);
   if (req.method === 'OPTIONS') return res.status(204).end();
-  if (!rateLimit(req, res, 25, 60_000)) return;
+  if (!rateLimit(req, res, 25, 60_000)) {
+    logEvent('warn', 'auth_rate_limited');
+    return;
+  }
 
   if (req.method === 'GET') {
     const cookies = parseCookies(req);

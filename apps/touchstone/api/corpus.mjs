@@ -3,6 +3,7 @@ import { setCors } from './_lib.mjs';
 
 export default function handler(req, res) {
   setCors(res);
+  res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
   if (req.method === 'OPTIONS') return res.status(204).end();
 
   const { category } = req.query || {};

@@ -29,11 +29,35 @@ export function rateLimit(req, res, maxRequests = 30, windowMs = 60_000) {
   return true;
 }
 
+const ALLOWED_AUTH_ORIGINS = new Set([
+  'https://touchstone-chi-two.vercel.app',
+  'https://touchstone-harbor-travel.vercel.app'
+]);
+
 export function setCors(res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   res.setHeader('X-Content-Type-Options', 'nosniff');
+}
+
+export function setStrictCors(req, res) {
+  const origin = req.headers?.origin;
+  if (
+    origin &&
+    (ALLOWED_AUTH_ORIGINS.has(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))
+  ) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+  }
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+}
+
+export function logEvent(level, event, meta = {}) {
+  console.log(JSON.stringify({ ts: new Date().toISOString(), level, event, ...meta }));
 }
 
 export function isSafePublicUrl(rawUrl) {

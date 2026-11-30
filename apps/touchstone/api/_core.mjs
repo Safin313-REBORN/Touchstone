@@ -795,15 +795,20 @@ function assertNoCanaryLeak(data, canaryKey, contextLabel) {
     throw new Error(`Canary key leaked in ${contextLabel}`);
   }
 }
+function escapeXml(str) {
+  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
 function renderBadgeSvg(report) {
   const color = report.verdict === "pass" ? "#3CCB9A" : report.verdict === "use_with_care" ? "#F2C94C" : "#FF7A6B";
   const label = report.verdict === "pass" ? "PASS" : report.verdict === "use_with_care" ? "CARE" : "FAIL";
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="40" viewBox="0 0 240 40" role="img" aria-label="Touchstone Passport ${label} ${report.score}/100">
+  const safeName = escapeXml(report.networkName.slice(0, 16));
+  const safeScore = Number.isFinite(report.score) ? Math.max(0, Math.min(100, Math.round(report.score))) : 0;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="40" viewBox="0 0 240 40" role="img" aria-label="Touchstone Passport ${label} ${safeScore}/100">
   <rect width="240" height="40" rx="8" fill="#0B0D10" stroke="#C9A24B" stroke-width="1.5"/>
   <path d="M20 7l10 6v14l-10 6-10-6V13z" fill="#1B1F24" stroke="#C9A24B" stroke-width="1.5"/>
-  <text x="38" y="25" fill="#FFFFFF" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">${report.networkName.slice(0, 16)}</text>
+  <text x="38" y="25" fill="#FFFFFF" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">${safeName}</text>
   <rect x="166" y="8" width="66" height="24" rx="5" fill="${color}" fill-opacity="0.18" stroke="${color}" stroke-width="1"/>
-  <text x="199" y="24" text-anchor="middle" fill="${color}" font-family="monospace" font-size="11" font-weight="700">${label} ${report.score}</text>
+  <text x="199" y="24" text-anchor="middle" fill="${color}" font-family="monospace" font-size="11" font-weight="700">${label} ${safeScore}</text>
 </svg>`;
 }
 

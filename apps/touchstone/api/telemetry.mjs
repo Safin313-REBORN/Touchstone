@@ -1,10 +1,10 @@
-import { rateLimit, setCors } from './_lib.mjs';
+import { rateLimit, setStrictCors } from './_lib.mjs';
 
 const pageViews = new Map();
 const recentErrors = [];
 
 export default function handler(req, res) {
-  setCors(res);
+  setStrictCors(req, res);
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (!rateLimit(req, res, 60, 60_000)) return;
 

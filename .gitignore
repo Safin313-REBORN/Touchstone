@@ -2,5 +2,9 @@ node_modules/
 dist/
 .refs/
 .vercel/
+.env
+.env.*
+*.pem
+*.key
 *.log
 .DS_Store

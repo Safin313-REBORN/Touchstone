@@ -167,6 +167,10 @@ describe('@touchstone/core passport & canary', () => {
 
     const svg = renderBadgeSvg(signed);
     expect(svg).toContain('PASS 100');
+
+    const xssSvg = renderBadgeSvg({ networkName: '<script>alert(1)</script>', score: 50, verdict: 'fail' });
+    expect(xssSvg).not.toContain('<script>');
+    expect(xssSvg).toContain('&lt;script&gt;');
   });
 
   it('runs end-to-end auditSiteBundle and detects canary key leaks', async () => {

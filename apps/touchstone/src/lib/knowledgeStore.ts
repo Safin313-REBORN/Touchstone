@@ -6,7 +6,7 @@ import {
 } from '@touchstone/core';
 
 const DB_NAME = 'touchstone_intel_db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE_PASSPORTS = 'passports';
 const LS_FALLBACK_KEY = 'touchstone_intel_passports_v1';
 
@@ -30,9 +30,15 @@ function openDb(): Promise<IDBDatabase> {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
     req.onupgradeneeded = () => {
       const db = req.result;
+      let store;
       if (!db.objectStoreNames.contains(STORE_PASSPORTS)) {
-        db.createObjectStore(STORE_PASSPORTS, { keyPath: 'id' });
+        store = db.createObjectStore(STORE_PASSPORTS, { keyPath: 'id' });
+      } else {
+        store = req.transaction!.objectStore(STORE_PASSPORTS);
       }
+      if (!store.indexNames.contains('ownerId')) store.createIndex('ownerId', 'ownerId', { unique: false });
+      if (!store.indexNames.contains('targetUrl')) store.createIndex('targetUrl', 'targetUrl', { unique: false });
+      if (!store.indexNames.contains('checkedAt')) store.createIndex('checkedAt', 'checkedAt', { unique: false });
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -76,7 +82,10 @@ export async function listIntelPassports(ownerId = 'anonymous'): Promise<StoredI
     const db = await openDb();
     const items = await new Promise<StoredIntelRecord[]>((resolve, reject) => {
       const tx = db.transaction(STORE_PASSPORTS, 'readonly');
-      const req = tx.objectStore(STORE_PASSPORTS).getAll();
+      const store = tx.objectStore(STORE_PASSPORTS);
+      const req = store.indexNames.contains('ownerId')
+        ? store.index('ownerId').getAll(ownerId)
+        : store.getAll();
       req.onsuccess = () => resolve((req.result as StoredIntelRecord[]) || []);
       req.onerror = () => reject(req.error);
     });
