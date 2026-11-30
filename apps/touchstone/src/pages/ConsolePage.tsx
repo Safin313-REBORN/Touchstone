@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { lookupRuleKnowledge, type GraphAnalysis, type PassportReport } from '@touchstone/core';
 import type { AuditHistoryEntry, AuditStep, ByokProfile, ConsentRecord } from '../lib/runtimeClient';
+import { askConciergeFollowUp, type ConciergeMessage } from '../lib/agenticLoop';
 import { NetworkGraph } from '../components/NetworkGraph';
 import type { RouteId } from '../components/Navbar';
 
@@ -15,6 +16,7 @@ interface ConsolePageProps {
   graph?: GraphAnalysis;
   pinChanged: boolean | null;
   history: AuditHistoryEntry[];
+  intelCount: number;
   onClearHistory: () => void;
   explanation: string;
   origins: ConsentRecord[];
@@ -33,6 +35,7 @@ export const ConsolePage: React.FC<ConsolePageProps> = ({
   graph,
   pinChanged,
   history,
+  intelCount,
   onClearHistory,
   explanation,
   origins,
@@ -40,6 +43,27 @@ export const ConsolePage: React.FC<ConsolePageProps> = ({
   onNavigate
 }) => {
   const [filterSev, setFilterSev] = useState<'all' | 'fail' | 'warn' | 'pass'>('all');
+  const [chatMsgs, setChatMsgs] = useState<ConciergeMessage[]>([]);
+  const [chatInput, setChatInput] = useState('');
+  const [asking, setAsking] = useState(false);
+
+  useEffect(() => {
+    setChatMsgs([]);
+  }, [report?.checkedAt]);
+
+  const askQuestion = async (q: string) => {
+    if (!report || !q.trim()) return;
+    const trimmed = q.trim();
+    setChatInput('');
+    setChatMsgs((prev) => [...prev, { role: 'user', text: trimmed }]);
+    setAsking(true);
+    try {
+      const reply = await askConciergeFollowUp(trimmed, report, graph, byok, intelCount);
+      setChatMsgs((prev) => [...prev, reply]);
+    } finally {
+      setAsking(false);
+    }
+  };
 
   const findings = report?.findings || [];
   const filteredFindings = filterSev === 'all' ? findings : findings.filter((f) => f.severity === filterSev);
@@ -223,6 +247,89 @@ export const ConsolePage: React.FC<ConsolePageProps> = ({
           )}
 
           {report && <NetworkGraph graph={graph} networkName={report.networkName} />}
+
+          {report && (
+            <section
+              style={{
+                padding: '14px 16px',
+                borderRadius: 16,
+                background: 'rgba(91,140,255,0.08)',
+                border: '1px solid rgba(91,140,255,0.32)',
+                marginBottom: 16
+              }}
+              aria-label="Ask Concierge"
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+                <span className="eyebrow" style={{ margin: 0, color: 'var(--sky)' }}>Concierge Agent · Follow-up Q&amp;A</span>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  {['How to fix', 'Compare benchmarks', 'Explain graph'].map((chip) => (
+                    <button
+                      key={chip}
+                      type="button"
+                      className="tag info"
+                      style={{ cursor: 'pointer' }}
+                      onClick={() => askQuestion(chip)}
+                    >
+                      {chip}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {chatMsgs.length > 0 && (
+                <div style={{ display: 'grid', gap: 8, marginBottom: 10, maxHeight: 200, overflowY: 'auto' }}>
+                  {chatMsgs.map((m, i) => (
+                    <div
+                      key={i}
+                      style={{
+                        padding: '8px 12px',
+                        borderRadius: 12,
+                        background: m.role === 'user' ? 'rgba(255,255,255,0.1)' : 'rgba(11,13,16,0.65)',
+                        fontSize: 13
+                      }}
+                    >
+                      <strong>{m.role === 'user' ? 'You' : 'Concierge'}:</strong> {m.text}
+                      {m.toolsUsed && (
+                        <div className="mono" style={{ fontSize: 10, color: 'var(--text-60)', marginTop: 4 }}>
+                          tools: {m.toolsUsed.join(', ')}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  askQuestion(chatInput);
+                }}
+                style={{ display: 'flex', gap: 8 }}
+              >
+                <label htmlFor="concierge-qa-input" className="sr-only">Ask Concierge a follow-up question</label>
+                <input
+                  id="concierge-qa-input"
+                  type="text"
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  placeholder="Ask Concierge about findings, fixes, or benchmarks…"
+                  style={{
+                    flex: 1,
+                    minHeight: 40,
+                    padding: '0 12px',
+                    borderRadius: 10,
+                    border: '1px solid rgba(255,255,255,0.22)',
+                    background: 'rgba(11,13,16,0.75)',
+                    color: '#FFFFFF',
+                    fontSize: 13
+                  }}
+                />
+                <button type="submit" className="btn" style={{ minHeight: 40 }} disabled={asking}>
+                  {asking ? 'Thinking…' : 'Ask'}
+                </button>
+              </form>
+            </section>
+          )}
 
           <div style={{ display: 'grid', gap: 12 }}>
             {filteredFindings.map((f, idx) => (

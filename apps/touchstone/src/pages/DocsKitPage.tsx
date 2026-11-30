@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { searchKnowledge } from '@touchstone/core';
+import React, { useEffect, useState } from 'react';
+import { BENCHMARK_SITES_DATASET, searchKnowledge, THREAT_CORPUS } from '@touchstone/core';
+import { clearIntelDatabase, exportIntelDatabaseJson, listIntelPassports } from '../lib/knowledgeStore';
 import type { RouteId } from '../components/Navbar';
 
 interface DocsKitPageProps {
@@ -9,26 +10,84 @@ interface DocsKitPageProps {
 
 export const DocsKitPage: React.FC<DocsKitPageProps> = ({ mode, onNavigate }) => {
   const [query, setQuery] = useState('');
+  const [storedCount, setStoredCount] = useState(0);
   const rules = searchKnowledge(query);
+
+  useEffect(() => {
+    listIntelPassports().then((items) => setStoredCount(items.length)).catch(() => {});
+  }, []);
+
+  const handleExportDb = async () => {
+    const json = await exportIntelDatabaseJson();
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'touchstone-intel-db.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleClearDb = async () => {
+    await clearIntelDatabase();
+    setStoredCount(0);
+  };
 
   return (
     <div className="container" style={{ paddingTop: 32, paddingBottom: 72 }}>
       <p className="eyebrow">{mode === 'kit' ? 'Open Kit · Apache-2.0' : 'Documentation · MVP Profile 0.2'}</p>
       <h1 style={{ margin: '0 0 24px', fontSize: 38 }}>
-        {mode === 'kit' ? 'Reusable packages, API & MCP backend' : 'Spec pin, backend knowledge & honest limits'}
+        {mode === 'kit' ? 'Reusable packages, API & MCP backend' : 'Trained threat corpus, benchmarks & intel store'}
       </h1>
+
+      {/* Stored Data & Corpus Metrics */}
+      <div className="grid-4" style={{ marginBottom: 24 }}>
+        <div className="glass" style={{ padding: 20 }}>
+          <span className="eyebrow">Threat Signatures</span>
+          <div style={{ fontSize: 36, fontWeight: 700, color: 'var(--brass)' }}>{THREAT_CORPUS.length}</div>
+          <div style={{ fontSize: 12, color: 'var(--text-60)' }}>5 attack categories</div>
+        </div>
+        <div className="glass" style={{ padding: 20 }}>
+          <span className="eyebrow">Spec Rules</span>
+          <div style={{ fontSize: 36, fontWeight: 700, color: 'var(--mint)' }}>{rules.length}</div>
+          <div style={{ fontSize: 12, color: 'var(--text-60)' }}>MVP Profile 0.2</div>
+        </div>
+        <div className="glass" style={{ padding: 20 }}>
+          <span className="eyebrow">Benchmark Profiles</span>
+          <div style={{ fontSize: 36, fontWeight: 700, color: 'var(--sky)' }}>{BENCHMARK_SITES_DATASET.length}</div>
+          <div style={{ fontSize: 12, color: 'var(--text-60)' }}>Reference baselines</div>
+        </div>
+        <div className="glass" style={{ padding: 20 }}>
+          <span className="eyebrow">Stored Passports</span>
+          <div style={{ fontSize: 36, fontWeight: 700 }}>{storedCount}</div>
+          <div style={{ fontSize: 12, color: 'var(--text-60)' }}>IndexedDB intel store</div>
+        </div>
+      </div>
+
+      <div className="glass" style={{ padding: 20, marginBottom: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+        <div>
+          <strong>Local Intelligence Database (IndexedDB + Benchmark Dataset)</strong>
+          <div style={{ fontSize: 13, color: 'var(--text-78)' }}>
+            Export all stored signed Passports, threat signatures, and benchmark profiles as JSON.
+          </div>
+        </div>
+        <div style={{ display: 'flex', gap: 10 }}>
+          <button type="button" className="btn primary" onClick={handleExportDb}>Export Intel DB (JSON)</button>
+          <button type="button" className="btn" onClick={handleClearDb}>Clear Stored Passports</button>
+        </div>
+      </div>
 
       <div className="grid-2" style={{ marginBottom: 28 }}>
         <div className="glass" style={{ padding: 26 }}>
           <h2 style={{ margin: '0 0 10px', fontSize: 22 }}>@touchstone/core &amp; Backend API</h2>
           <p style={{ color: 'var(--text-78)', fontSize: 15 }}>
-            Pure TypeScript validator, graph analyzer, policy reviewer, heuristic prober, deterministic scorer, and
-            Ed25519 Passport signer — shared identically between the browser runtime and Touchstone&apos;s serverless
-            backend.
+            Pure TypeScript validator, graph analyzer, policy reviewer, 18-signature heuristic prober, deterministic
+            scorer, and Ed25519 Passport signer — shared between the browser and serverless backend.
           </p>
           <pre className="mono" style={{ fontSize: 12, padding: 14, borderRadius: 14, background: 'rgba(11,13,16,0.75)', overflowX: 'auto' }}>
 {`GET  /api/health
 GET  /api/knowledge?q=cycle
+GET  /api/corpus?category=credential
 POST /api/audit
 POST /api/verify-passport
 POST /api/mcp  (JSON-RPC 2.0)`}
@@ -36,31 +95,14 @@ POST /api/mcp  (JSON-RPC 2.0)`}
         </div>
 
         <div className="glass" style={{ padding: 26 }}>
-          <h2 style={{ margin: '0 0 10px', fontSize: 22 }}>@touchstone/gauntlet &amp; fixtures/</h2>
+          <h2 style={{ margin: '0 0 10px', fontSize: 22 }}>@touchstone/gauntlet &amp; Benchmark Baselines</h2>
           <p style={{ color: 'var(--text-78)', fontSize: 15 }}>
-            9 static CORS-enabled test fixtures hosted on Origin 2 plus a CLI (<span className="mono">npx touchstone gauntlet</span>)
-            testing any <span className="mono">RuntimeAdapter</span> for fail-closed behavior and canary-key isolation.
+            9 static CORS-enabled test fixtures hosted on Origin 2 plus a CLI (<span className="mono">npx touchstone gauntlet</span> and{' '}
+            <span className="mono">touchstone audit &lt;url&gt;</span>).
           </p>
           <button type="button" className="btn primary" onClick={() => onNavigate('gauntlet')}>
             Run Gauntlet in browser
           </button>
-        </div>
-
-        <div className="glass" style={{ padding: 26 }}>
-          <h2 style={{ margin: '0 0 10px', fontSize: 22 }}>Pinned Specification</h2>
-          <p style={{ color: 'var(--text-78)', fontSize: 15 }}>
-            Conforms to <span className="mono">cognizant-ai-labs/agentic-web</span> MVP Profile 0.2 pinned at commit{' '}
-            <span className="mono">e4a8727d5c</span> (11 Nov 2026). Uses the <span className="mono">nsdeploy</span>{' '}
-            browser runtime (Apache-2.0) at <span className="mono">/runtime/index.js</span>.
-          </p>
-        </div>
-
-        <div className="glass" style={{ padding: 26 }}>
-          <h2 style={{ margin: '0 0 10px', fontSize: 22 }}>Honest Limits</h2>
-          <p style={{ color: 'var(--text-78)', fontSize: 15 }}>
-            Touchstone checks public manifests, resolved network definitions, and heuristic instruction patterns at a
-            single point in time. Server-side URL fetches enforce strict SSRF blocks (HTTPS-only, no private/loopback IPs).
-          </p>
         </div>
       </div>
 

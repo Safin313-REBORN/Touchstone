@@ -14,6 +14,7 @@ import {
   type ByokProfile,
   type ConsentRecord
 } from './lib/runtimeClient';
+import { listIntelPassports, savePassportToIntelDb } from './lib/knowledgeStore';
 import { LandingPage } from './pages/LandingPage';
 import { ConsolePage } from './pages/ConsolePage';
 import { GauntletPage } from './pages/GauntletPage';
@@ -49,7 +50,12 @@ export const App: React.FC = () => {
   const [graph, setGraph] = useState<GraphAnalysis | undefined>(undefined);
   const [pinChanged, setPinChanged] = useState<boolean | null>(null);
   const [history, setHistory] = useState<AuditHistoryEntry[]>(() => loadAuditHistory());
+  const [intelCount, setIntelCount] = useState(0);
   const [explanation, setExplanation] = useState('');
+
+  useEffect(() => {
+    listIntelPassports().then((items) => setIntelCount(items.length)).catch(() => {});
+  }, []);
   const [steps, setSteps] = useState<AuditStep[]>([
     { agent: 'Scout', status: 'wait', detail: 'Waiting for target URL' },
     { agent: 'Auditor', status: 'wait', detail: 'Waiting for manifest & network bytes' },
@@ -111,6 +117,7 @@ export const App: React.FC = () => {
         const saved = saveAuditHistoryEntry(res.report);
         setHistory(saved.history);
         setPinChanged(saved.pinChanged);
+        savePassportToIntelDb(res.report).then(() => listIntelPassports().then((items) => setIntelCount(items.length))).catch(() => {});
         setExplanation(res.explanation);
       } catch (err) {
         setAuditError((err as Error).message);
@@ -143,6 +150,7 @@ export const App: React.FC = () => {
               graph={graph}
               pinChanged={pinChanged}
               history={history}
+              intelCount={intelCount}
               onClearHistory={() => {
                 clearAuditHistory();
                 setHistory([]);
