@@ -53,5 +53,12 @@
   "actions": {
     "version": 1,
     "agentTools": ["consent_fetch_site", "assess_peer", "sign_passport"]
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "touchstone_check",
+    "front_man": "verdict",
+    "available": true,
+    "endpoint": "/api/mcp"
   }
 }

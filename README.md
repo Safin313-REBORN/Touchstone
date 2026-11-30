@@ -1,6 +1,12 @@
 # Touchstone — Open Agentic Web Auditor & Passport
 
-Touchstone is an open-source **open agentic website** that audits other agentic websites against the [Open Agentic Web MVP Specification (Profile 0.2)](https://github.com/cognizant-ai-labs/agentic-web), tests runtimes against 9 hostile and valid static fixtures, and issues SHA-256 pinned, Ed25519-signed **Passport** reports entirely in the browser.
+Touchstone is an open-source **open agentic website** that audits other agentic websites against the [Open Agentic Web MVP Specification (Profile 0.2)](https://github.com/cognizant-ai-labs/agentic-web), tests runtimes against 9 hostile and valid static fixtures, and issues SHA-256 pinned, Ed25519-signed **Passport** reports.
+
+## Live Deployments (Three Static Origins + Backend)
+
+- **Origin 1 — Touchstone App, API & MCP**: https://touchstone-chi-two.vercel.app/
+- **Origin 2 — Gauntlet Fixtures (9 static networks)**: https://touchstone-fixtures.vercel.app/
+- **Origin 3 — Harbor Travel (demo peer calling `touchstone_check`)**: https://touchstone-harbor-travel.vercel.app/
 
 ## Quick Start
 
@@ -11,10 +17,11 @@ pnpm --filter @touchstone/gauntlet build
 pnpm --filter @touchstone/web build
 pnpm test
 node packages/gauntlet/bin/touchstone.js gauntlet
+node packages/gauntlet/bin/touchstone.js audit https://touchstone-chi-two.vercel.app/agents/touchstone_desk
 node scripts/validate-self.mjs
 ```
 
-To serve all three static origins locally:
+Serve all three static origins locally:
 
 ```bash
 node scripts/serve-origins.mjs
@@ -23,24 +30,19 @@ node scripts/serve-origins.mjs
 # Origin 3 (Harbor Travel):     http://127.0.0.1:4175
 ```
 
-## Architecture & Three Static Origins
+## Architecture & Endpoints
 
-- **Origin 1 (`apps/touchstone`)**: Liquid Glass web UI + `agent-manifest.json` (`touchstone_desk`, `touchstone_check`), `links.json`, `passport/keys.json`, and the `nsdeploy` browser runtime at `/runtime/index.js`.
-- **Origin 2 (`apps/fixtures`)**: 9 CORS-enabled static test fixtures (`good-two-agents` + 8 hostile fixtures) with `expected.json`.
-- **Origin 3 (`apps/harbor-travel`)**: Independent demo site (warm light palette, non-glass) that links `touchstone_check` in `links.json` and checks peers before delegating.
-
-See `docs/SPEC_PIN.md`, `docs/SPEC_NOTES.md`, `docs/ARCHITECTURE.md`, `docs/SCORING.md`, and `docs/GAUNTLET.md`.
+- **`@touchstone/core` (`packages/core`)**: Manifest/network/links validators, graph cycle & depth analyzer, policy reviewer, 18-signature heuristic threat corpus, benchmark dataset, deterministic scorer, Ed25519 Passport signer, and canary-key leak detector.
+- **`@touchstone/gauntlet` (`packages/gauntlet`)**: `RuntimeAdapter` interface, `TouchstoneRuntimeAdapter`, 9-fixture runner, and `touchstone` CLI (`gauntlet` & `audit`).
+- **Frontend (`apps/touchstone/src`)**: Liquid Glass UI (Dark/Light mode, `/audit`, `/gauntlet`, `/passport`, `/open-kit`, `/docs`, `/settings`, `/account`, `/legal`, custom 404, global search `Ctrl+K`, Onboarding tour, IndexedDB RLS store with Backup/Restore).
+- **Backend API & MCP (`apps/touchstone/api`)**: Rate-limited `/api/health`, `/api/knowledge`, `/api/corpus`, `/api/audit` (SSRF-guarded), `/api/verify-passport`, `/api/auth` (`scrypt` + `HttpOnly` HMAC cookies + email verification + password reset + delete account), `/api/telemetry`, and `/api/mcp` (JSON-RPC 2.0).
 
 ## What Is New vs Pre-Existing
 
 - **Pre-existing / Third-party**:
-  - `apps/touchstone/public/runtime/*`: Browser execution runtime copied from [cognizant-ai-lab/nsdeploy](https://github.com/cognizant-ai-lab/nsdeploy) (Apache-2.0, `LICENSE.txt` preserved). Built on Neuro SAN concepts.
+  - `apps/touchstone/public/runtime/*`: Browser execution runtime from [cognizant-ai-lab/nsdeploy](https://github.com/cognizant-ai-lab/nsdeploy) (Apache-2.0, `LICENSE.txt` preserved). Built on Neuro SAN concepts.
   - `handoff/`: Original design boards (`design/*.dc.html`) and specification prompt package.
-- **New (built for this submission)**:
-  - `@touchstone/core` (`packages/core`): TypeScript manifest/network/links validators, graph cycle & depth analyzer, policy reviewer, heuristic instruction prober, deterministic scorer, Ed25519 Passport signer, and canary-key leak detector.
-  - `@touchstone/gauntlet` (`packages/gauntlet`): `RuntimeAdapter` interface, `TouchstoneRuntimeAdapter`, 9-fixture runner, and `touchstone gauntlet` CLI.
-  - `apps/touchstone`: Liquid Glass UI (`<LiquidBackground />`, floating pill navbar, Audit Console, Gauntlet runner, printable Passport, BYOK Settings & Consent Modal).
-  - `apps/fixtures` & `apps/harbor-travel`: Independent CORS-enabled static origins 2 and 3.
+- **New**: Everything in `packages/core`, `packages/gauntlet`, `apps/touchstone`, `apps/fixtures`, `apps/harbor-travel`, `schemas/`, `docs/`, and `scripts/`.
 
 ## Honest Limits
 

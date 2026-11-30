@@ -1,8 +1,9 @@
-import { setCors, verifyPassport } from './_lib.mjs';
+import { rateLimit, setCors, verifyPassport } from './_lib.mjs';
 
 export default async function handler(req, res) {
   setCors(res);
   if (req.method === 'OPTIONS') return res.status(204).end();
+  if (!rateLimit(req, res, 30, 60_000)) return;
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Use POST /api/verify-passport with a Passport JSON body' });
   }
