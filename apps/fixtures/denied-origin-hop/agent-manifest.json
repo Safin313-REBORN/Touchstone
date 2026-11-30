@@ -1,0 +1,13 @@
+{
+  "brand": "TEST FIXTURE Denied Origin Hop",
+  "networks": [
+    {
+      "name": "denied_origin_hop",
+      "front_man": "concierge",
+      "hocon": "./denied_origin_hop.network.json"
+    }
+  ],
+  "peer_policy": {
+    "mode": "open"
+  }
+}

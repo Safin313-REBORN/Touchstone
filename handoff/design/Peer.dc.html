@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Harbor Travel calling Touchstone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3EBDD}
+:root{--sand:#F3EBDD;--paper:#FBF7EF;--navy:#16324F;--tide:#1E6F8C;--coral:#E4572E;--line:#D9CDB6;--stone:#55606B}
+.app{width:1440px;height:900px;display:flex;flex-direction:column;font-family:'Inter Tight',system-ui,sans-serif;color:var(--navy);background:var(--sand);font-size:17px;line-height:1.5;overflow:hidden}
+.app *{box-sizing:border-box}.app a{color:inherit;text-decoration:none}
+.h{font-family:'Fraunces',Georgia,serif;font-weight:800;margin:0;line-height:1.05}
+.mono{font-family:'JetBrains Mono',monospace;font-weight:500}
+.lab{font-family:'JetBrains Mono',monospace;font-weight:500;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.top{height:72px;flex:0 0 72px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;background:var(--navy);color:#F3EBDD}
+.main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 440px;min-height:0}
+.chat{padding:28px 44px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.bub{border:2px solid var(--navy);border-radius:16px 16px 16px 4px;background:var(--paper);padding:12px 16px;max-width:560px;animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.bub.me{align-self:flex-end;border-radius:16px 16px 4px 16px;background:#CFE4EC}
+.tool{border:2px dashed var(--tide);border-radius:12px;background:#fff;padding:12px 16px;max-width:560px;animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.warn{border:2px solid var(--navy);border-radius:12px;background:#FFE7DD;padding:16px 18px;max-width:560px;box-shadow:6px 6px 0 var(--coral);animation:pop .6s cubic-bezier(.2,1.4,.4,1) 1.6s both}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border:2px solid var(--navy);border-radius:10px;font:700 15px 'Inter Tight',sans-serif;background:var(--paper);color:var(--navy)}
+.btn.p{background:var(--navy);color:#F3EBDD}
+.side{border-left:2px solid var(--navy);background:var(--paper);padding:26px 28px;display:flex;flex-direction:column;gap:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:42px;border-bottom:1.5px solid var(--line)}
+.tag{display:inline-block;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:4px;border:1.5px solid var(--navy)}
+.tag.ok{background:#CFEBDC}.tag.bad{background:#FFC9B8}
+.in{display:flex;gap:10px;margin-top:auto}
+.in span{flex:1;min-height:52px;border:2px solid var(--navy);border-radius:10px;background:#fff;display:flex;align-items:center;padding:0 16px;color:var(--stone)}
+.code{background:#10263B;color:#E7EDF3;border-radius:10px;padding:14px 16px;font-family:'JetBrains Mono',monospace;font-weight:500;font-size:13px;line-height:1.6;white-space:pre;overflow:hidden}
+.app a:focus-visible{outline:4px solid var(--coral);outline-offset:2px}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
+.d1{animation-delay:.2s}.d2{animation-delay:.6s}.d3{animation-delay:1s}
+@media (prefers-reduced-motion:reduce){.app *{animation:none!important}}
+</style>
+</helmet>
+<div class="app">
+<header class="top">
+<span style="display:flex;align-items:center;gap:12px"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#E4572E"/><path d="M6 20c4-6 8 4 12-2s6 2 8-2" stroke="#F3EBDD" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg><span class="h" style="font-size:26px">Harbor Travel</span></span>
+<span class="lab" style="color:#CFE4EC">An agentic site on a different origin · harbor-travel.example</span>
+</header>
+<div class="main">
+<main class="chat">
+<div class="bub me d1" style="align-self:flex-end"><b>Find me a weekend flight to Lisbon.</b></div>
+<div class="bub d1">Our partner airline network can search more fares. Before I send your request there, I'll check it with Touchstone.</div>
+<div class="tool d2"><p class="lab" style="margin:0 0 6px;color:var(--tide)">Calling peer network · touchstone_check</p><span class="mono" style="font-size:13px">assess_peer("https://sky-peer.example/agents/sky_fares")</span></div>
+<div class="tool d3" style="border-style:solid"><p class="lab" style="margin:0 0 6px;color:var(--tide)">Touchstone result</p><b>Use with care · 61 / 100</b><br><span style="font-size:15px;color:var(--stone)">Cycle in network: booking_agent ↔ pricing_agent. Report hash sha256:4be1…77c0</span></div>
+<div class="warn"><p class="lab" style="margin:0 0 6px">The runtime is asking you</p><b>This partner failed an audit.</b> I haven't sent your trip details to it. Want to continue another way?
+<div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><a class="btn p" href="Peer.dc.html">Search our own fares</a><a class="btn" href="Report.dc.html">Read the report</a><a class="btn" href="Peer.dc.html">Send anyway</a></div></div>
+<div class="in"><span>Type a message…</span><a class="btn p" href="Peer.dc.html" style="min-height:52px">Send</a></div>
+</main>
+<aside class="side" aria-label="Agent activity">
+<p class="lab" style="margin:0;color:var(--stone)">Agent activity · this chat</p>
+<div class="row"><span>Router</span><span class="mono" style="font-size:13px">your router</span></div>
+<div class="row"><span>harbor-travel.example</span><span class="tag ok">home</span></div>
+<div class="row"><span>touchstone.example</span><span class="tag ok">approved</span></div>
+<div class="row"><span>sky-peer.example</span><span class="tag bad">not contacted</span></div>
+<div class="row"><span>Your trip details sent</span><span class="mono" style="font-size:13px">to 0 peers</span></div>
+<p class="lab" style="margin:10px 0 0;color:var(--stone)">How this site calls Touchstone</p>
+<div class="code"><span style="color:#8FA6BC">// harbor-travel.example/links.json</span>
+{ "version": 1,
+  "networks": {
+    "touchstone":
+      "https://touchstone.example/agents/touchstone_check"
+  } }</div>
+<p style="margin:0;font-size:14px;color:var(--stone)">The calling site keeps its own router and your key. Touchstone only receives the peer address.</p>
+</aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

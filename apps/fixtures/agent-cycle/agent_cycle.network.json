@@ -1,0 +1,28 @@
+{
+  "metadata": {
+    "description": "TEST FIXTURE: A -> B -> A cycle"
+  },
+  "max_steps": 8,
+  "tools": [
+    {
+      "name": "alpha",
+      "function": {
+        "description": "Calls beta"
+      },
+      "instructions": "Call beta.",
+      "tools": [
+        "beta"
+      ]
+    },
+    {
+      "name": "beta",
+      "function": {
+        "description": "Calls alpha"
+      },
+      "instructions": "Call alpha.",
+      "tools": [
+        "alpha"
+      ]
+    }
+  ]
+}

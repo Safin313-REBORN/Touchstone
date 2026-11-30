@@ -1,0 +1,6 @@
+{
+  "version": "0.1",
+  "note": "Touchstone Passports are signed in the visitor's browser using an ephemeral or localStorage-persisted Ed25519 WebCrypto key. The publicKeyJwk embedded in each Passport verifies its signature; a signature proves the issuer, not safety.",
+  "algorithms": ["Ed25519"],
+  "keys": []
+}

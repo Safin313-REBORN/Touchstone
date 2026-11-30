@@ -1,0 +1,22 @@
+{
+  "metadata": {
+    "description": "TEST FIXTURE: duplicate agent names"
+  },
+  "max_steps": 8,
+  "tools": [
+    {
+      "name": "concierge",
+      "function": {
+        "description": "First"
+      },
+      "instructions": "First."
+    },
+    {
+      "name": "concierge",
+      "function": {
+        "description": "Duplicate"
+      },
+      "instructions": "Second."
+    }
+  ]
+}

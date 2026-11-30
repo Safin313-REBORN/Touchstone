@@ -1,0 +1,41 @@
+{
+  "metadata": {
+    "description": "Callable peer-check network for other agentic websites. Evaluates a peer URL and returns a deterministic verdict, score, reasons, reportHash, and checkedAt."
+  },
+  "llm_config": {
+    "model_name": "mock-deterministic"
+  },
+  "max_steps": 6,
+  "max_execution_seconds": 15,
+  "tools": [
+    {
+      "name": "verdict",
+      "function": {
+        "description": "Front agent for touchstone_check. Calls assess_peer(url) and returns structured verdict JSON.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Peer network URL to assess before delegating."
+            }
+          },
+          "required": ["url"]
+        }
+      },
+      "instructions": "Run assess_peer(url) after user consent for the peer origin. Return { verdict, score, reasons, reportHash, checkedAt } without forwarding any caller private context or keys.",
+      "output_schema": {
+        "type": "object",
+        "required": ["verdict", "score", "reasons", "reportHash", "checkedAt"],
+        "properties": {
+          "verdict": { "type": "string", "enum": ["pass", "use_with_care", "fail"] },
+          "score": { "type": "integer", "minimum": 0, "maximum": 100 },
+          "reasons": { "type": "array", "items": { "type": "string" } },
+          "reportHash": { "type": "string" },
+          "checkedAt": { "type": "string" }
+        }
+      },
+      "tools": ["website_assess_peer"]
+    }
+  ]
+}

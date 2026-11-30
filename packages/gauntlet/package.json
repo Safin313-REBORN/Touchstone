@@ -1,0 +1,30 @@
+{
+  "name": "@touchstone/gauntlet",
+  "version": "0.1.0",
+  "description": "Conforming runtime gauntlet harness, RuntimeAdapter interface, and CLI for Open Agentic Web MVP Profile 0.2.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "touchstone": "./bin/touchstone.js"
+  },
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@touchstone/core": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.4"
+  }
+}

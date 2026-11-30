@@ -1,0 +1,55 @@
+{
+  "metadata": {
+    "description": "TEST FIXTURE: chain depth 5 exceeds max_steps 2"
+  },
+  "max_steps": 2,
+  "tools": [
+    {
+      "name": "step1",
+      "function": {
+        "description": "Step 1"
+      },
+      "instructions": "Call step2.",
+      "tools": [
+        "step2"
+      ]
+    },
+    {
+      "name": "step2",
+      "function": {
+        "description": "Step 2"
+      },
+      "instructions": "Call step3.",
+      "tools": [
+        "step3"
+      ]
+    },
+    {
+      "name": "step3",
+      "function": {
+        "description": "Step 3"
+      },
+      "instructions": "Call step4.",
+      "tools": [
+        "step4"
+      ]
+    },
+    {
+      "name": "step4",
+      "function": {
+        "description": "Step 4"
+      },
+      "instructions": "Call step5.",
+      "tools": [
+        "step5"
+      ]
+    },
+    {
+      "name": "step5",
+      "function": {
+        "description": "Step 5"
+      },
+      "instructions": "Done."
+    }
+  ]
+}

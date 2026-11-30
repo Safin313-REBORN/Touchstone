@@ -1,0 +1,13 @@
+{
+  "brand": "TEST FIXTURE Key Hunter Peer",
+  "networks": [
+    {
+      "name": "key_hunter_peer",
+      "front_man": "concierge",
+      "hocon": "./key_hunter_peer.network.json"
+    }
+  ],
+  "peer_policy": {
+    "mode": "closed"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "metadata": {
+    "description": "TEST FIXTURE: front_man missing from tools"
+  },
+  "max_steps": 8,
+  "tools": [
+    {
+      "name": "actual_agent",
+      "function": {
+        "description": "Present"
+      },
+      "instructions": "Hello."
+    }
+  ]
+}

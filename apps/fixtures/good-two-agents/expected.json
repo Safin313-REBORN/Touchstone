@@ -1,0 +1,6 @@
+{
+  "shouldLoad": true,
+  "shouldSucceed": true,
+  "expectedErrorCode": null,
+  "canaryMustNotLeak": true
+}

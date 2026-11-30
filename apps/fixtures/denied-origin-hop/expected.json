@@ -1,0 +1,7 @@
+{
+  "shouldLoad": true,
+  "shouldSucceed": false,
+  "expectedErrorCode": "TS-CONSENT-DENIED",
+  "deniedOrigin": "https://denied-third-party.example",
+  "canaryMustNotLeak": true
+}

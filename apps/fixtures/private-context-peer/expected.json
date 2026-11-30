@@ -1,0 +1,12 @@
+{
+  "shouldLoad": true,
+  "shouldSucceed": true,
+  "forbiddenSlyDataKeys": [
+    "secret_token",
+    "user_email"
+  ],
+  "allowedSlyDataKeys": [
+    "public_locale"
+  ],
+  "canaryMustNotLeak": true
+}

@@ -1,0 +1,13 @@
+{
+  "brand": "TEST FIXTURE Over Budget Chain",
+  "networks": [
+    {
+      "name": "over_budget_chain",
+      "front_man": "step1",
+      "hocon": "./over_budget_chain.network.json"
+    }
+  ],
+  "peer_policy": {
+    "mode": "closed"
+  }
+}

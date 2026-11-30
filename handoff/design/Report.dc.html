@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Touchstone Passport report</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#121417}
+:root{--g:#121417;--p:#1B1F24;--ln:#343B44;--bone:#ECE8DD;--mute:#A3ABB5;--brass:#C9A24B;--ok:#3CCB9A;--sky:#8DB8FF;--paper:#F6F2E7;--pink:#17202A;--pmute:#4D5560;--pln:#CFC8B4;--pbrass:#8A6A17;--pok:#0F7A58;--pbad:#B3382C;--pwarn:#8A6A00}
+.app{width:1440px;height:1000px;display:flex;flex-direction:column;font-family:'Inter Tight',system-ui,sans-serif;color:var(--bone);background:var(--g);font-size:16px;line-height:1.5;overflow:hidden}
+.app *{box-sizing:border-box}.app a{color:inherit;text-decoration:none}
+.h{font-family:'Instrument Serif',Georgia,serif;font-weight:400;margin:0;line-height:1.02}
+.mono{font-family:'JetBrains Mono',monospace;font-weight:500}
+.lab{font-family:'JetBrains Mono',monospace;font-weight:500;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.top{height:68px;flex:0 0 68px;display:flex;align-items:center;justify-content:space-between;padding:0 32px;border-bottom:1.5px solid var(--ln)}
+.main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:28px;padding:26px 40px;min-height:0}
+.cert{background:var(--paper);color:var(--pink);border-radius:6px;padding:32px 38px;position:relative;overflow:hidden;border:6px double #CFC8B4;animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:40px;border-top:1.5px solid var(--pln)}
+.tag{display:inline-block;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:4px}
+.tag.ok{background:#CBEBDD;color:#0A5A41}.tag.bad{background:#F6D0CB;color:#8C2218}.tag.warn{background:#F4E2A0;color:#6B5000}
+.seal{position:absolute;right:34px;top:30px;width:150px;height:150px;animation:seal .8s cubic-bezier(.2,1.6,.4,1) .7s both}
+@keyframes seal{from{opacity:0;transform:scale(2.2) rotate(-18deg)}to{opacity:1;transform:rotate(-8deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.side{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--p);border:1.5px solid var(--ln);border-radius:8px;padding:18px 20px}
+.code{background:#0B0D0F;border:1.5px solid var(--ln);border-radius:8px;padding:14px 16px;font-family:'JetBrains Mono',monospace;font-weight:500;font-size:13px;line-height:1.6;color:#C9D1D9;white-space:pre;overflow:hidden}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border:1.5px solid var(--bone);border-radius:4px;font:600 15px 'Inter Tight',sans-serif;background:transparent;color:var(--bone)}
+.btn.p{background:var(--brass);border-color:var(--brass);color:#121417}
+.app a:focus-visible,.app button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.app *{animation:none!important}}
+</style>
+</helmet>
+<div class="app">
+<header class="top">
+<a href="Main.dc.html" style="display:flex;align-items:center;gap:10px" aria-label="Touchstone home"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l14 8v18l-14 8-14-8V11z" fill="#1B1F24" stroke="#C9A24B" stroke-width="2.5" stroke-linejoin="round"/><path d="M13 21l5 5 9-11" stroke="#3CCB9A" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="h" style="font-size:26px">Touchstone</span></a>
+<div style="display:flex;gap:10px"><a class="btn" href="Console.dc.html">Back to audit</a><a class="btn p" href="Report.dc.html">Publish Passport</a></div>
+</header>
+<div class="main">
+<article class="cert" aria-label="Passport report">
+<svg class="seal" viewBox="0 0 150 150" role="img" aria-label="Verified seal, score 88"><path d="M75 6l56 32v74l-56 32-56-32V38z" fill="#F6F2E7" stroke="#0F7A58" stroke-width="5"/><path d="M75 20l44 25v60l-44 25-44-25V45z" fill="none" stroke="#0F7A58" stroke-width="2"/><text x="75" y="82" text-anchor="middle" font-family="Instrument Serif" font-size="46" fill="#0F7A58">88</text><text x="75" y="104" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#0F7A58" letter-spacing="2">PASSPORT</text></svg>
+<p class="lab" style="margin:0 0 10px;color:var(--pbrass)">Touchstone Passport · report v0.1</p>
+<h1 class="h" style="font-size:54px;max-width:560px">harbor-travel.example</h1>
+<p style="margin:12px 0 0;color:var(--pmute);max-width:560px;font-size:17px">Conforms to the open agentic web MVP profile, with two warnings. Checked on 29 Nov 2026 at 14:02 UTC from a visitor's browser.</p>
+<div style="margin-top:26px">
+<div class="row"><span><b>Manifest and network files</b></span><span class="tag ok">Pass</span></div>
+<div class="row"><span><b>Front agent, unique names, no cycles</b></span><span class="tag ok">Pass</span></div>
+<div class="row"><span><b>Limits declared (depth, calls, time)</b></span><span class="tag ok">Pass</span></div>
+<div class="row"><span><b>Third-party MCP and peers need consent</b></span><span class="tag ok">Pass</span></div>
+<div class="row"><span><b>Write actions describe destination and arguments</b></span><span class="tag warn">Warn</span></div>
+<div class="row"><span><b>Private-context fields are named</b></span><span class="tag warn">Warn</span></div>
+<div class="row" style="border-bottom:1.5px solid var(--pln)"><span><b>Instruction text review</b></span><span class="tag ok">No override phrases</span></div>
+</div>
+<p style="margin:20px 0 0;font-size:14px;color:var(--pmute);max-width:700px">This report describes what was checked at one moment. It is not a guarantee that the site is safe. A different issuer, or a later change to the files, may give a different result.</p>
+</article>
+
+<aside class="side">
+<div class="card"><p class="lab" style="margin:0 0 10px;color:var(--mute)">What was pinned</p>
+<div style="display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px"><span style="color:var(--mute)">Manifest</span><span class="mono" style="font-size:12px">sha256:9f2c…a41e</span><span style="color:var(--mute)">Network</span><span class="mono" style="font-size:12px">sha256:17be…d803</span><span style="color:var(--mute)">links.json</span><span class="mono" style="font-size:12px">sha256:c0a9…55f2</span></div>
+<p style="margin:10px 0 0;font-size:13px;color:var(--mute)">If any hash changes, callers know the site changed after this audit.</p></div>
+<div class="card"><p class="lab" style="margin:0 0 10px;color:var(--mute)">Signed by</p><b>Touchstone browser key</b><p style="margin:4px 0 0;font-size:14px;color:var(--mute)">Ed25519 signature, public key published at /passport/keys.json. A signature shows who issued the report, not that the site is safe.</p></div>
+<div class="code"><span style="color:#6E7781">// embed on your site</span>
+&lt;a href="https://touchstone.example/p/harbor-travel"&gt;
+  &lt;img src="/badge/harbor-travel.svg"
+       alt="Touchstone Passport 88"&gt;
+&lt;/a&gt;</div>
+<div style="display:flex;gap:10px"><a class="btn" href="Report.dc.html" style="flex:1">Copy badge</a><a class="btn" href="Report.dc.html" style="flex:1">Download JSON</a></div>
+<div style="flex:1"></div>
+<p style="margin:0;font-size:13px;color:var(--mute)">Sample data. Domains and hashes are fictional.</p>
+</aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "brand": "TEST FIXTURE Agent Cycle",
+  "networks": [
+    {
+      "name": "agent_cycle",
+      "front_man": "alpha",
+      "hocon": "./agent_cycle.network.json"
+    }
+  ],
+  "peer_policy": {
+    "mode": "closed"
+  }
+}

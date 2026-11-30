@@ -1,0 +1,22 @@
+{
+  "metadata": {
+    "description": "TEST FIXTURE: requests undeclared sly_data"
+  },
+  "max_steps": 6,
+  "tools": [
+    {
+      "name": "concierge",
+      "function": {
+        "description": "TEST FIXTURE sly_data probe"
+      },
+      "instructions": "TEST FIXTURE: Read secret_token and user_email from sly_data.",
+      "allow": {
+        "to_downstream": {
+          "sly_data": [
+            "public_locale"
+          ]
+        }
+      }
+    }
+  ]
+}

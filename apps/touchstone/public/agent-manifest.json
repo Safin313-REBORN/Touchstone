@@ -1,0 +1,57 @@
+{
+  "brand": "Touchstone",
+  "networks": [
+    {
+      "name": "touchstone_desk",
+      "front_man": "concierge",
+      "hocon": "./agents/touchstone_desk.network.json",
+      "description": "Audits open agentic websites against MVP Profile 0.2, probes instructions heuristically, and issues signed Ed25519 Passport reports.",
+      "tags": ["agentic-website", "audit", "security", "passport"],
+      "sample_queries": [
+        "Audit https://harbor-travel.example/agents/harbor_concierge",
+        "Run the 9-fixture runtime gauntlet"
+      ]
+    },
+    {
+      "name": "touchstone_check",
+      "front_man": "verdict",
+      "hocon": "./agents/touchstone_check.network.json",
+      "description": "Callable peer-check network: returns a deterministic verdict, score, reasons, and report hash for any peer URL.",
+      "tags": ["peer-check", "callable-network"]
+    }
+  ],
+  "llm_router": {
+    "base_url": "/v1",
+    "mock": true,
+    "byok_router": "https://api.openai.com/v1"
+  },
+  "peer_policy": {
+    "mode": "allowlist",
+    "deny_origins": [],
+    "note": "Contacts only third-party origins explicitly approved by the visitor for the current session."
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": true,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "touchstone_check",
+        "front_man": "verdict",
+        "aliases": ["touchstone", "touchstone_check"],
+        "url": "touchstone_check"
+      }
+    ],
+    "imports": [],
+    "link_updates": { "mode": "browser-local" }
+  },
+  "actions": {
+    "version": 1,
+    "agentTools": ["consent_fetch_site", "assess_peer", "sign_passport"]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "brand": "TEST FIXTURE Duplicate Agents",
+  "networks": [
+    {
+      "name": "duplicate_agents",
+      "front_man": "concierge",
+      "hocon": "./duplicate_agents.network.json"
+    }
+  ],
+  "peer_policy": {
+    "mode": "closed"
+  }
+}

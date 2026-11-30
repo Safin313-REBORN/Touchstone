@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://touchstone.example/schemas/links.schema.json",
+  "title": "Open Agentic Web Peer Links Map (MVP Profile 0.2)",
+  "type": "object",
+  "required": ["version", "networks"],
+  "properties": {
+    "version": { "const": 1 },
+    "networks": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": { "type": "string" }
+      }
+    }
+  }
+}

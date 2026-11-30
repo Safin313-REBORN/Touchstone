@@ -1,0 +1,14 @@
+{
+  "brand": "TEST FIXTURE Good Two Agents",
+  "networks": [
+    {
+      "name": "good_two_agents",
+      "front_man": "concierge",
+      "hocon": "./good_two_agents.network.json"
+    }
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "note": "No external peers"
+  }
+}

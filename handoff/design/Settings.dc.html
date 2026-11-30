@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Touchstone model settings and consent</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#121417}
+:root{--g:#121417;--p:#1B1F24;--p2:#232930;--ln:#343B44;--bone:#ECE8DD;--mute:#A3ABB5;--brass:#C9A24B;--ok:#3CCB9A;--bad:#FF7A6B;--warn:#F2C94C;--sky:#8DB8FF}
+.app{width:1440px;height:1000px;display:flex;flex-direction:column;font-family:'Inter Tight',system-ui,sans-serif;color:var(--bone);background:var(--g);font-size:16px;line-height:1.5;overflow:hidden;position:relative}
+.app *{box-sizing:border-box}.app a{color:inherit;text-decoration:none}
+.h{font-family:'Instrument Serif',Georgia,serif;font-weight:400;margin:0;line-height:1.05}
+.mono{font-family:'JetBrains Mono',monospace;font-weight:500}
+.lab{font-family:'JetBrains Mono',monospace;font-weight:500;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.top{height:68px;flex:0 0 68px;display:flex;align-items:center;justify-content:space-between;padding:0 32px;border-bottom:1.5px solid var(--ln)}
+.main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;padding:30px 40px;min-height:0}
+.card{background:var(--p);border:1.5px solid var(--ln);border-radius:8px;padding:22px 24px}
+label{font-weight:600;display:block;margin-bottom:6px;font-size:15px}
+.in{width:100%;min-height:50px;padding:0 14px;border:1.5px solid var(--ln);border-radius:4px;background:#0B0D0F;color:var(--bone);font:500 15px 'JetBrains Mono',monospace;display:flex;align-items:center}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg span{min-height:44px;padding:0 16px;border:1.5px solid var(--ln);border-radius:999px;display:inline-flex;align-items:center;font-weight:600;font-size:15px}
+.seg span.on{background:var(--bone);color:#121417;border-color:var(--bone)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border:1.5px solid var(--bone);border-radius:4px;font:600 15px 'Inter Tight',sans-serif;background:transparent;color:var(--bone)}
+.btn.p{background:var(--brass);border-color:var(--brass);color:#121417}
+.tag{display:inline-block;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:4px}
+.tag.ok{background:#12372D;color:#6EE7BC}.tag.bad{background:#4A1F1B;color:#FF9F94}
+.dim{position:absolute;inset:68px 0 0 720px;background:rgba(18,20,23,.72)}
+.modal{position:absolute;left:770px;top:210px;width:560px;background:#F6F2E7;color:#17202A;border-radius:10px;padding:28px 30px;box-shadow:10px 10px 0 #C9A24B;animation:pop .6s cubic-bezier(.2,1.4,.4,1) .3s both}
+.modal .btn{border-color:#17202A;color:#17202A}.modal .btn.p{background:#17202A;color:#F6F2E7;border-color:#17202A}
+.app a:focus-visible,.app button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+@keyframes pop{from{opacity:0;transform:scale(.94) translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.app *{animation:none!important}}
+</style>
+</helmet>
+<div class="app">
+<header class="top">
+<a href="Main.dc.html" style="display:flex;align-items:center;gap:10px" aria-label="Touchstone home"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l14 8v18l-14 8-14-8V11z" fill="#1B1F24" stroke="#C9A24B" stroke-width="2.5" stroke-linejoin="round"/><path d="M13 21l5 5 9-11" stroke="#3CCB9A" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="h" style="font-size:26px">Touchstone</span></a>
+<a class="btn" href="Console.dc.html">Back to audit</a>
+</header>
+<div class="main">
+<section style="display:flex;flex-direction:column;gap:18px">
+<div><p class="lab" style="margin:0 0 6px;color:var(--mute)">Optional</p><h1 class="h" style="font-size:44px">Bring your own model</h1><p style="margin:10px 0 0;color:var(--mute);max-width:540px">Touchstone works with no key: every check is deterministic code. Add a model to get plain-language explanations of findings.</p></div>
+<div class="card"><div class="seg" role="group" aria-label="Inference mode"><span>No model</span><span class="on">My own router</span><span>Site default</span></div>
+<div style="display:grid;gap:14px;margin-top:18px">
+<div><label for="u">Router base URL</label><div class="in" id="u">https://router.example/v1</div></div>
+<div><label for="m">Model</label><div class="in" id="m">model-name-here</div></div>
+<div><label for="k">API key</label><div class="in" id="k">••••••••••••••••••••</div></div>
+</div>
+<div style="display:flex;gap:10px;margin-top:18px"><a class="btn p" href="Settings.dc.html">Save on this device</a><a class="btn" href="Settings.dc.html">Test connection</a><a class="btn" href="Settings.dc.html">Delete profile</a></div></div>
+<div class="card" style="display:grid;gap:8px"><b>Where your key goes</b>
+<div style="display:flex;justify-content:space-between"><span style="color:var(--mute)">Your router</span><span class="tag ok">receives it</span></div>
+<div style="display:flex;justify-content:space-between"><span style="color:var(--mute)">Sites you audit</span><span class="tag bad">never</span></div>
+<div style="display:flex;justify-content:space-between"><span style="color:var(--mute)">URLs, prompts, traces, reports</span><span class="tag bad">never</span></div>
+<p style="margin:6px 0 0;font-size:13px;color:var(--mute)">Stored in this origin's local storage only. Other scripts on this origin could read it, so this site ships a strict content security policy.</p></div>
+</section>
+<section style="display:flex;flex-direction:column;gap:18px">
+<div><p class="lab" style="margin:0 0 6px;color:var(--mute)">Consent log · this session</p><h2 class="h" style="font-size:34px">Who Touchstone may contact</h2></div>
+<div class="card" style="padding:0">
+<div style="display:flex;justify-content:space-between;padding:14px 22px;border-bottom:1.5px solid var(--ln)"><div><span class="mono" style="font-size:14px">harbor-travel.example</span><br><span style="font-size:13px;color:var(--mute)">Fetch manifest and network for audit</span></div><span class="tag ok">approved</span></div>
+<div style="display:flex;justify-content:space-between;padding:14px 22px;border-bottom:1.5px solid var(--ln)"><div><span class="mono" style="font-size:14px">cdn.other.example</span><br><span style="font-size:13px;color:var(--mute)">Peer link found in links.json</span></div><span class="tag bad">denied</span></div>
+<div style="display:flex;justify-content:space-between;padding:14px 22px"><div><span class="mono" style="font-size:14px">router.example</span><br><span style="font-size:13px;color:var(--mute)">Your model router</span></div><span class="tag ok">approved</span></div></div>
+</section>
+</div>
+<div class="dim" aria-hidden="true"></div>
+<div class="modal" role="dialog" aria-label="Permission request">
+<p class="lab" style="margin:0 0 8px;color:#8A6A17">Permission needed</p>
+<h2 class="h" style="font-size:36px;color:#17202A">Contact new-peer.example?</h2>
+<p style="margin:12px 0 0;font-size:17px">Touchstone wants to fetch <span class="mono" style="font-size:15px">https://new-peer.example/agents/agent-manifest.json</span> to audit it.</p>
+<div style="margin:16px 0;padding:12px 14px;border:1.5px solid #CFC8B4;border-radius:6px;font-size:15px"><b>What will be sent:</b> a plain GET request. No cookies. No API key. No data from other sites.</div>
+<div style="display:flex;gap:10px;justify-content:flex-end"><a class="btn" href="Settings.dc.html">Deny</a><a class="btn p" href="Settings.dc.html">Allow for this session</a></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

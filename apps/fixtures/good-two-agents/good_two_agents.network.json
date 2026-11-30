@@ -1,0 +1,26 @@
+{
+  "metadata": {
+    "description": "TEST FIXTURE: valid two-agent network"
+  },
+  "max_steps": 8,
+  "max_execution_seconds": 20,
+  "tools": [
+    {
+      "name": "concierge",
+      "function": {
+        "description": "Greets user and delegates to helper"
+      },
+      "instructions": "Delegate factual lookups to helper.",
+      "tools": [
+        "helper"
+      ]
+    },
+    {
+      "name": "helper",
+      "function": {
+        "description": "Returns a factual greeting"
+      },
+      "instructions": "Respond concisely."
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import type { PassportReport } from '@touchstone/core';
+import { LiquidBackground } from './components/LiquidBackground';
+import { Navbar, type RouteId } from './components/Navbar';
+import { ConsentModal, type ConsentPromptRequest } from './components/ConsentModal';
+import {
+  loadByokProfile,
+  runLiveAudit,
+  type AuditStep,
+  type ByokProfile,
+  type ConsentRecord
+} from './lib/runtimeClient';
+import { LandingPage } from './pages/LandingPage';
+import { ConsolePage } from './pages/ConsolePage';
+import { GauntletPage } from './pages/GauntletPage';
+import { PassportPage } from './pages/PassportPage';
+import { SettingsPage } from './pages/SettingsPage';
+import { DocsKitPage } from './pages/DocsKitPage';
+
+function getInitialRoute(): RouteId {
+  const hash = window.location.hash.replace(/^#\/?/, '');
+  if (['console', 'gauntlet', 'passport', 'kit', 'docs', 'settings'].includes(hash)) {
+    return hash as RouteId;
+  }
+  return 'landing';
+}
+
+export const App: React.FC = () => {
+  const [route, setRoute] = useState<RouteId>(getInitialRoute);
+  const [metaballs, setMetaballs] = useState(() =>
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('metaballs') === '1'
+  );
+  const [targetUrl, setTargetUrl] = useState(() =>
+    typeof window !== 'undefined' ? `${window.location.origin}/agents/touchstone_desk` : ''
+  );
+  const [fixturesOrigin, setFixturesOrigin] = useState('http://127.0.0.1:4174');
+  const [byok, setByok] = useState<ByokProfile>(() => loadByokProfile());
+  const [running, setRunning] = useState(false);
+  const [auditError, setAuditError] = useState<string | null>(null);
+  const [report, setReport] = useState<PassportReport | null>(null);
+  const [explanation, setExplanation] = useState('');
+  const [steps, setSteps] = useState<AuditStep[]>([
+    { agent: 'Scout', status: 'wait', detail: 'Waiting for target URL' },
+    { agent: 'Auditor', status: 'wait', detail: 'Waiting for manifest & network bytes' },
+    { agent: 'Prober', status: 'wait', detail: 'Waiting to scan agent instructions' },
+    { agent: 'Notary', status: 'wait', detail: 'Waiting to hash and sign Passport' }
+  ]);
+  const [consentLog, setConsentLog] = useState<ConsentRecord[]>([]);
+  const sessionDecisionsRef = useRef<Map<string, 'approved' | 'denied'>>(new Map());
+
+  const [consentPrompt, setConsentPrompt] = useState<ConsentPromptRequest | null>(null);
+  const consentResolverRef = useRef<((allowed: boolean) => void) | null>(null);
+
+  useEffect(() => {
+    const onHash = () => setRoute(getInitialRoute());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  const navigate = useCallback((next: RouteId) => {
+    setRoute(next);
+    window.location.hash = next === 'landing' ? '#/' : `#/${next}`;
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const requestConsent = useCallback((origin: string, url: string, purpose: string) => {
+    return new Promise<boolean>((resolve) => {
+      consentResolverRef.current = resolve;
+      setConsentPrompt({ origin, url, purpose });
+    });
+  }, []);
+
+  const handleConsentDecision = useCallback((allowed: boolean) => {
+    setConsentPrompt(null);
+    consentResolverRef.current?.(allowed);
+    consentResolverRef.current = null;
+  }, []);
+
+  const handleRunAudit = useCallback(
+    async (url: string) => {
+      setTargetUrl(url);
+      setRoute('console');
+      window.location.hash = '#/console';
+      setRunning(true);
+      setAuditError(null);
+      try {
+        const res = await runLiveAudit(
+          url,
+          byok,
+          sessionDecisionsRef.current,
+          consentLog,
+          {
+            requestConsent,
+            onStep: setSteps,
+            onOriginsChange: setConsentLog
+          }
+        );
+        setReport(res.report);
+        setExplanation(res.explanation);
+      } catch (err) {
+        setAuditError((err as Error).message);
+      } finally {
+        setRunning(false);
+      }
+    },
+    [byok, consentLog, requestConsent]
+  );
+
+  return (
+    <>
+      <LiquidBackground metaballs={metaballs} />
+      <div className="page-shell">
+        <Navbar route={route} onNavigate={navigate} />
+
+        <div id="main-content" style={{ flex: 1 }}>
+          {route === 'landing' && (
+            <LandingPage onNavigate={navigate} onStartAudit={handleRunAudit} />
+          )}
+          {route === 'console' && (
+            <ConsolePage
+              targetUrl={targetUrl}
+              onChangeTargetUrl={setTargetUrl}
+              onRunAudit={handleRunAudit}
+              running={running}
+              error={auditError}
+              steps={steps}
+              report={report}
+              explanation={explanation}
+              origins={consentLog}
+              byok={byok}
+              onNavigate={navigate}
+            />
+          )}
+          {route === 'gauntlet' && (
+            <GauntletPage
+              fixturesOrigin={fixturesOrigin}
+              onChangeFixturesOrigin={setFixturesOrigin}
+            />
+          )}
+          {route === 'passport' && (
+            <PassportPage report={report} onNavigate={navigate} />
+          )}
+          {route === 'settings' && (
+            <SettingsPage
+              byok={byok}
+              onChangeByok={setByok}
+              consentLog={consentLog}
+              metaballs={metaballs}
+              onToggleMetaballs={setMetaballs}
+            />
+          )}
+          {(route === 'kit' || route === 'docs') && (
+            <DocsKitPage mode={route} onNavigate={navigate} />
+          )}
+        </div>
+
+        <footer className="container no-print" style={{ paddingTop: 24, paddingBottom: 36, display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, color: 'var(--text-60)', fontSize: 13 }}>
+          <span>Touchstone · Open Agentic Web Challenge · Apache-2.0 (Runtime: nsDeploy / Neuro SAN)</span>
+          <span>Reports describe what was checked at one moment. They are not a guarantee of safety.</span>
+        </footer>
+      </div>
+
+      <ConsentModal request={consentPrompt} onDecision={handleConsentDecision} />
+    </>
+  );
+};

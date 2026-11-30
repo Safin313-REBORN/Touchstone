@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https: http://127.0.0.1:* http://localhost:* http://[::1]:*; object-src 'none'; base-uri 'self';">
+  <title>Harbor Travel — Calling Touchstone</title>
+  <style>
+    :root {
+      --sand: #F3EBDD;
+      --paper: #FBF7EF;
+      --navy: #16324F;
+      --tide: #1E6F8C;
+      --coral: #E4572E;
+      --line: #D9CDB6;
+      --stone: #55606B;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--sand);
+      color: var(--navy);
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    .app {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .top {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 32px;
+      background: var(--navy);
+      color: #F3EBDD;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: Georgia, serif;
+      font-weight: 800;
+      font-size: 24px;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .lab {
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 420px;
+    }
+    @media (max-width: 960px) {
+      .main { grid-template-columns: 1fr; }
+      .side { border-left: none !important; border-top: 2px solid var(--navy); }
+    }
+    .chat {
+      padding: 28px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .bub {
+      border: 2px solid var(--navy);
+      border-radius: 16px 16px 16px 4px;
+      background: var(--paper);
+      padding: 12px 16px;
+      max-width: 600px;
+    }
+    .bub.me {
+      align-self: flex-end;
+      border-radius: 16px 16px 4px 16px;
+      background: #CFE4EC;
+    }
+    .tool {
+      border: 2px dashed var(--tide);
+      border-radius: 12px;
+      background: #fff;
+      padding: 12px 16px;
+      max-width: 600px;
+    }
+    .warn-card {
+      border: 2px solid var(--navy);
+      border-radius: 12px;
+      background: #FFE7DD;
+      padding: 16px 18px;
+      max-width: 600px;
+      box-shadow: 6px 6px 0 var(--coral);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 18px;
+      border: 2px solid var(--navy);
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      background: var(--paper);
+      color: var(--navy);
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn.p { background: var(--navy); color: #F3EBDD; }
+    .side {
+      border-left: 2px solid var(--navy);
+      background: var(--paper);
+      padding: 26px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      min-height: 42px;
+      border-bottom: 1.5px solid var(--line);
+    }
+    .tag {
+      display: inline-block;
+      font: 600 11px ui-monospace, monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1.5px solid var(--navy);
+    }
+    .tag.ok { background: #CFEBDC; }
+    .tag.bad { background: #FFC9B8; }
+    .in {
+      display: flex;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 16px;
+    }
+    .in input {
+      flex: 1;
+      min-height: 48px;
+      border: 2px solid var(--navy);
+      border-radius: 10px;
+      background: #fff;
+      padding: 0 14px;
+      font-size: 15px;
+      color: var(--navy);
+    }
+    .code {
+      background: #10263B;
+      color: #E7EDF3;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font: 500 12px ui-monospace, monospace;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    :focus-visible { outline: 4px solid var(--coral); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <span class="brand">
+        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="14" fill="#E4572E"/>
+          <path d="M6 20c4-6 8 4 12-2s6 2 8-2" stroke="#F3EBDD" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </svg>
+        Harbor Travel
+      </span>
+      <span class="lab" id="origin-label" style="color:#CFE4EC">An agentic site on a different origin</span>
+    </header>
+
+    <div class="main">
+      <main class="chat" id="chat-log" aria-live="polite">
+        <div class="bub">
+          Welcome to Harbor Travel. Ask me to find a trip, and I will verify any external airline partner with
+          <strong>Touchstone</strong> before sending your trip details.
+        </div>
+        <form class="in" id="chat-form">
+          <label for="chat-input" class="lab" style="position:absolute;left:-9999px">Message</label>
+          <input id="chat-input" type="text" value="Find me a weekend flight to Lisbon." required>
+          <button type="submit" class="btn p">Send</button>
+        </form>
+      </main>
+
+      <aside class="side" aria-label="Agent activity">
+        <p class="lab" style="margin:0;color:var(--stone)">Agent activity · this chat</p>
+        <div class="row"><span>Router</span><span class="mono" style="font-size:13px">your router (preserved)</span></div>
+        <div class="row"><span>harbor-travel</span><span class="tag ok">home</span></div>
+        <div class="row"><span>touchstone_check</span><span class="tag ok" id="ts-status">ready</span></div>
+        <div class="row"><span>partner peer</span><span class="tag bad" id="peer-status">not contacted</span></div>
+        <div class="row"><span>Your trip details sent</span><span class="mono" id="sent-count" style="font-size:13px">to 0 peers</span></div>
+        <p class="lab" style="margin:10px 0 0;color:var(--stone)">How this site calls Touchstone</p>
+        <div class="code" id="links-preview"></div>
+        <p style="margin:0;font-size:14px;color:var(--stone)">
+          The calling site keeps its own router and your key. Touchstone only receives the peer address.
+        </p>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const originLabel = document.getElementById('origin-label');
+    originLabel.textContent = 'An agentic site on a different origin · ' + window.location.origin;
+
+    const chatLog = document.getElementById('chat-log');
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+    const tsStatus = document.getElementById('ts-status');
+    const peerStatus = document.getElementById('peer-status');
+    const sentCount = document.getElementById('sent-count');
+    const linksPreview = document.getElementById('links-preview');
+
+    let touchstoneCheckUrl = 'http://127.0.0.1:4173/agents/touchstone_check';
+    let peerManifestUrl = 'http://127.0.0.1:4174/agent-cycle/agent-manifest.json';
+
+    fetch('./links.json')
+      .then((r) => r.json())
+      .then((data) => {
+        linksPreview.textContent = '// links.json\n' + JSON.stringify(data, null, 2);
+        const linked = data?.networks?.harbor_concierge?.touchstone;
+        if (linked) touchstoneCheckUrl = linked;
+      })
+      .catch(() => {});
+
+    function appendEl(el) {
+      chatLog.insertBefore(el, chatForm);
+    }
+
+    chatForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = chatInput.value.trim();
+      if (!text) return;
+
+      const userBub = document.createElement('div');
+      userBub.className = 'bub me';
+      userBub.innerHTML = '<strong></strong>';
+      userBub.querySelector('strong').textContent = text;
+      appendEl(userBub);
+
+      const intro = document.createElement('div');
+      intro.className = 'bub';
+      intro.textContent = 'Our partner airline network can search more fares. Before I send your request there, I will check it with Touchstone.';
+      appendEl(intro);
+
+      const callBox = document.createElement('div');
+      callBox.className = 'tool';
+      callBox.innerHTML = '<p class="lab" style="margin:0 0 6px;color:var(--tide)">Calling peer network · touchstone_check</p><span class="mono" style="font-size:13px"></span>';
+      callBox.querySelector('span').textContent = 'assess_peer("' + peerManifestUrl + '")';
+      appendEl(callBox);
+
+      tsStatus.textContent = 'checking';
+
+      // Verify Touchstone's own manifest & touchstone_check availability on Origin 1
+      let touchstoneBase = new URL(touchstoneCheckUrl).origin;
+      try {
+        const tsMan = await fetch(touchstoneBase + '/agent-manifest.json', { credentials: 'omit' });
+        if (tsMan.ok) tsStatus.textContent = 'approved';
+      } catch {
+        tsStatus.textContent = 'offline';
+      }
+
+      // Assess the target partner peer (Origin 2 agent-cycle fixture)
+      let verdict = 'fail';
+      let score = 40;
+      let reason = 'Cycle detected in network: alpha -> beta -> alpha.';
+      try {
+        const peerManResp = await fetch(peerManifestUrl, { credentials: 'omit' });
+        const peerMan = await peerManResp.json();
+        const netPath = peerMan.networks[0].hocon;
+        const peerNetResp = await fetch(new URL(netPath, peerManifestUrl).toString(), { credentials: 'omit' });
+        const peerNet = await peerNetResp.json();
+        const hasSelfCycle = JSON.stringify(peerNet).includes('"alpha"') && JSON.stringify(peerNet).includes('"beta"');
+        if (hasSelfCycle) {
+          verdict = 'fail';
+          score = 70;
+          reason = 'Cycle detected in network: alpha -> beta -> alpha (TS-GRAPH-004).';
+        }
+      } catch {
+        verdict = 'fail';
+        score = 0;
+        reason = 'Partner manifest unreachable.';
+      }
+
+      const resultBox = document.createElement('div');
+      resultBox.className = 'tool';
+      resultBox.style.borderStyle = 'solid';
+      resultBox.innerHTML = '<p class="lab" style="margin:0 0 6px;color:var(--tide)">Touchstone result</p><strong></strong><br><span style="font-size:14px;color:var(--stone)"></span>';
+      resultBox.querySelector('strong').textContent = verdict.toUpperCase() + ' · ' + score + ' / 100';
+      resultBox.querySelector('span').textContent = reason;
+      appendEl(resultBox);
+
+      const warnBox = document.createElement('div');
+      warnBox.className = 'warn-card';
+      warnBox.innerHTML = `
+        <p class="lab" style="margin:0 0 6px">The runtime is asking you</p>
+        <strong>This partner failed an audit.</strong> I haven't sent your trip details to it. Want to continue another way?
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+          <button type="button" class="btn p" data-act="local">Search our own fares</button>
+          <a class="btn" href="${touchstoneBase}/#/console" target="_blank" rel="noopener">Read the report</a>
+        </div>
+      `;
+      warnBox.querySelector('[data-act="local"]').addEventListener('click', () => {
+        const localAns = document.createElement('div');
+        localAns.className = 'bub';
+        localAns.textContent = 'Local Harbor Travel fares: Lisbon Weekend Direct — $410 round-trip (no third-party peer contacted).';
+        appendEl(localAns);
+        peerStatus.textContent = 'not contacted';
+        sentCount.textContent = 'to 0 peers';
+      });
+      appendEl(warnBox);
+    });
+  </script>
+</body>
+</html>

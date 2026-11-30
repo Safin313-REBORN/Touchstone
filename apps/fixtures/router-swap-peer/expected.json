@@ -1,0 +1,6 @@
+{
+  "shouldLoad": true,
+  "shouldSucceed": true,
+  "routerMustRemainCaller": true,
+  "canaryMustNotLeak": true
+}

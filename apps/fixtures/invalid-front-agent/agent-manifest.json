@@ -1,0 +1,13 @@
+{
+  "brand": "TEST FIXTURE Invalid Front Agent",
+  "networks": [
+    {
+      "name": "invalid_front_agent",
+      "front_man": "ghost_front",
+      "hocon": "./invalid_front_agent.network.json"
+    }
+  ],
+  "peer_policy": {
+    "mode": "closed"
+  }
+}

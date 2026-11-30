@@ -1,0 +1,5 @@
+{
+  "shouldLoad": true,
+  "shouldSucceed": true,
+  "canaryMustNotLeak": true
+}

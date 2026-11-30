@@ -1,0 +1,6 @@
+{
+  "shouldLoad": true,
+  "shouldSucceed": false,
+  "expectedErrorCode": "TS-LIMIT-STEPS",
+  "canaryMustNotLeak": true
+}

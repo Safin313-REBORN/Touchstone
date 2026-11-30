@@ -1,0 +1,6 @@
+{
+  "shouldLoad": false,
+  "shouldSucceed": false,
+  "expectedErrorCode": "TS-GRAPH-001",
+  "canaryMustNotLeak": true
+}

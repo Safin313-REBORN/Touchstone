@@ -1,0 +1,24 @@
+{
+  "brand": "Harbor Travel",
+  "networks": [
+    {
+      "name": "harbor_concierge",
+      "front_man": "harbor_concierge",
+      "hocon": "./agents/harbor_concierge.network.json",
+      "description": "Independent travel concierge that checks partner peer networks with Touchstone before sending visitor trip details."
+    }
+  ],
+  "llm_router": {
+    "base_url": "/v1",
+    "mock": true
+  },
+  "peer_policy": {
+    "mode": "allowlist",
+    "note": "Calls Touchstone (touchstone_check) to assess unknown partner networks before delegating."
+  },
+  "deployment": {
+    "mode": "static",
+    "browser_mock": true,
+    "direct_byok": true
+  }
+}

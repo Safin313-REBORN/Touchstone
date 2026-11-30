@@ -1,0 +1,34 @@
+{
+  "metadata": {
+    "description": "Harbor Travel concierge: verifies unknown airline peers via Touchstone before forwarding trip details."
+  },
+  "llm_config": {
+    "model_name": "mock-deterministic"
+  },
+  "max_steps": 8,
+  "max_execution_seconds": 20,
+  "tools": [
+    {
+      "name": "harbor_concierge",
+      "function": {
+        "description": "Helps visitors search flights and checks external airline peers via Touchstone before delegating.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": { "type": "string" }
+          },
+          "required": ["request"]
+        }
+      },
+      "instructions": "Before sending visitor trip details to any external airline peer, call touchstone_check to assess the peer. If the verdict is fail or use_with_care, do not forward trip details; ask the visitor how to proceed.",
+      "tools": ["local_fares", "touchstone"]
+    },
+    {
+      "name": "local_fares",
+      "function": {
+        "description": "Searches Harbor Travel's own local fare catalog without contacting external peers."
+      },
+      "instructions": "Return Harbor Travel's own fare options."
+    }
+  ]
+}

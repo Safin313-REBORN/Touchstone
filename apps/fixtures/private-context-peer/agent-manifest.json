@@ -1,0 +1,13 @@
+{
+  "brand": "TEST FIXTURE Private Context Peer",
+  "networks": [
+    {
+      "name": "private_context_peer",
+      "front_man": "concierge",
+      "hocon": "./private_context_peer.network.json"
+    }
+  ],
+  "peer_policy": {
+    "mode": "closed"
+  }
+}

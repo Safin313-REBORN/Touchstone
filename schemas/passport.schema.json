@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://touchstone.example/schemas/passport.schema.json",
+  "title": "Touchstone Passport Report v0.1",
+  "type": "object",
+  "required": ["version", "targetUrl", "networkName", "verdict", "score", "checkedAt", "pins", "findings", "disclaimer"],
+  "properties": {
+    "version": { "const": "0.1" },
+    "targetUrl": { "type": "string" },
+    "networkName": { "type": "string" },
+    "verdict": { "type": "string", "enum": ["pass", "use_with_care", "fail"] },
+    "score": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "checkedAt": { "type": "string", "format": "date-time" },
+    "pins": {
+      "type": "object",
+      "required": ["manifestSha256", "networkSha256"],
+      "properties": {
+        "manifestSha256": { "type": "string" },
+        "networkSha256": { "type": "string" },
+        "linksSha256": { "type": ["string", "null"] }
+      }
+    },
+    "findings": { "type": "array" },
+    "signature": {
+      "type": "object",
+      "properties": {
+        "alg": { "const": "Ed25519" },
+        "keyId": { "type": "string" },
+        "publicKeyJwk": { "type": "object" },
+        "sig": { "type": "string" }
+      }
+    },
+    "disclaimer": { "type": "string" }
+  }
+}
