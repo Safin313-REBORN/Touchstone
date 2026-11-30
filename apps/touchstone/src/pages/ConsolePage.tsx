@@ -126,7 +126,7 @@ export const ConsolePage: React.FC<ConsolePageProps> = ({
               type="url"
               value={targetUrl}
               onChange={(e) => onChangeTargetUrl(e.target.value)}
-              placeholder="https://peer-site.example/agents/net"
+              placeholder="https://touchstone-harbor-travel.vercel.app/agents/harbor_concierge"
               required
               style={{
                 width: '100%',

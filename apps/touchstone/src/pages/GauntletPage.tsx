@@ -55,7 +55,7 @@ export const GauntletPage: React.FC<GauntletPageProps> = ({
               color: '#FFFFFF',
               fontFamily: 'JetBrains Mono, monospace',
               fontSize: 13,
-              width: 260
+              width: 'min(260px, 100%)'
             }}
           />
           <button type="button" className="btn primary" onClick={handleRunAll} disabled={running}>

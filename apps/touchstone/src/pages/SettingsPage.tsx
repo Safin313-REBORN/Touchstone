@@ -167,7 +167,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 type="password"
                 value={draft.apiKey}
                 onChange={(e) => setDraft({ ...draft, apiKey: e.target.value })}
-                placeholder="sk-..."
+                placeholder="Enter your router API key"
                 style={{
                   width: '100%',
                   minHeight: 44,

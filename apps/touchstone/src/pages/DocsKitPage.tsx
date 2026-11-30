@@ -128,7 +128,7 @@ POST /api/mcp  (JSON-RPC 2.0)`}
               background: 'rgba(11,13,16,0.75)',
               color: '#FFFFFF',
               fontSize: 14,
-              width: 280
+              width: 'min(280px, 100%)'
             }}
           />
         </div>

@@ -9,7 +9,7 @@ interface PassportPageProps {
 
 export const PassportPage: React.FC<PassportPageProps> = ({ report, onNavigate }) => {
   const [sigValid, setSigValid] = useState<boolean | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<{ ok: boolean; msg: string } | null>(null);
   const [verifyInput, setVerifyInput] = useState('');
   const [verifyResult, setVerifyResult] = useState<{ ok: boolean; msg: string } | null>(null);
 
@@ -60,10 +60,10 @@ export const PassportPage: React.FC<PassportPageProps> = ({ report, onNavigate }
   const copyBadge = async () => {
     try {
       await navigator.clipboard.writeText(badgeSnippet);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setCopyStatus({ ok: true, msg: 'Badge HTML copied to clipboard.' });
+      setTimeout(() => setCopyStatus(null), 2500);
     } catch {
-      // ignore
+      setCopyStatus({ ok: false, msg: 'Clipboard unavailable in this browser context.' });
     }
   };
 
@@ -190,12 +190,17 @@ export const PassportPage: React.FC<PassportPageProps> = ({ report, onNavigate }
             <div dangerouslySetInnerHTML={{ __html: badgeSvg }} style={{ marginBottom: 12 }} />
             <div style={{ display: 'flex', gap: 10 }}>
               <button type="button" className="btn" style={{ flex: 1 }} onClick={copyBadge}>
-                {copied ? 'Copied' : 'Copy badge'}
+                {copyStatus?.ok ? 'Copied' : 'Copy badge'}
               </button>
               <button type="button" className="btn primary" style={{ flex: 1 }} onClick={downloadJson}>
                 Download JSON
               </button>
             </div>
+            {copyStatus && (
+              <p role={copyStatus.ok ? 'status' : 'alert'} style={{ margin: '8px 0 0', fontSize: 12, color: copyStatus.ok ? 'var(--mint)' : 'var(--rose)' }}>
+                {copyStatus.msg}
+              </p>
+            )}
           </div>
 
           <div className="glass" style={{ padding: 20 }}>

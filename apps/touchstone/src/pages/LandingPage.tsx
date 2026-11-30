@@ -82,7 +82,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate, onStartAud
                 type="url"
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
-                placeholder="https://peer-site.example/agents/concierge"
+                placeholder="https://touchstone-harbor-travel.vercel.app/agents/harbor_concierge"
                 required
               />
               <button type="submit" className="btn white">

@@ -236,7 +236,7 @@ export const App: React.FC = () => {
         </div>
 
         <footer className="container no-print" style={{ paddingTop: 24, paddingBottom: 40, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16, color: 'var(--text-78)', fontSize: 13, borderTop: '1px solid rgba(255,255,255,0.1)' }}>
-          <span>Touchstone · Open Agentic Web · Apache-2.0 · Free, no hidden fees</span>
+          <span>© 2026 Touchstone · Open Agentic Web · Apache-2.0 · Free, no hidden fees</span>
           <nav aria-label="Legal and compliance" style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
             {[
               { id: 'privacy', label: 'Privacy Policy' },

@@ -540,6 +540,9 @@ button, input, select {
   .container {
     padding: 0 var(--s-2);
   }
+  .passport-cert {
+    padding: var(--s-3);
+  }
 }
 
 .grid-2 {
