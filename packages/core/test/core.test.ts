@@ -7,10 +7,12 @@ import {
   canonicalize,
   containsCanaryKey,
   generatePassportKeyPair,
+  lookupRuleKnowledge,
   renderBadgeSvg,
   reviewPolicy,
   scanInstructions,
   scoreAudit,
+  searchKnowledge,
   sha256Hex,
   signPassport,
   validateLinks,
@@ -181,5 +183,14 @@ describe('@touchstone/core passport & canary', () => {
     const canary = 'sk-canary-999999';
     expect(containsCanaryKey(out.report, canary)).toBe(false);
     expect(() => assertNoCanaryLeak({ leak: canary }, canary, 'trace')).toThrow();
+  });
+
+  it('looks up and searches MVP Profile 0.2 spec knowledge', () => {
+    const cycle = lookupRuleKnowledge('TS-GRAPH-004');
+    expect(cycle?.gauntletFixture).toBe('agent-cycle');
+    expect(cycle?.specRef).toContain('MVP');
+
+    const byokMatches = searchKnowledge('BYOK');
+    expect(byokMatches.length).toBeGreaterThan(0);
   });
 });

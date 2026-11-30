@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import type { PassportReport } from '@touchstone/core';
+import { lookupRuleKnowledge, type PassportReport } from '@touchstone/core';
 import type { AuditStep, ByokProfile, ConsentRecord } from '../lib/runtimeClient';
 import type { RouteId } from '../components/Navbar';
 
@@ -237,6 +237,27 @@ export const ConsolePage: React.FC<ConsolePageProps> = ({
                     <strong>How to fix:</strong> {f.howToFix}
                   </p>
                 )}
+                {(() => {
+                  const kb = f.severity !== 'pass' ? lookupRuleKnowledge(f.id) : undefined;
+                  if (!kb) return null;
+                  return (
+                    <details style={{ marginTop: 10, fontSize: 13, color: 'var(--text-78)' }}>
+                      <summary style={{ cursor: 'pointer', color: 'var(--sky)', fontWeight: 600 }}>
+                        Spec knowledge &amp; remediation ({kb.specRef})
+                      </summary>
+                      <div style={{ marginTop: 8, display: 'grid', gap: 6 }}>
+                        <div><strong>Threat model:</strong> {kb.threatModel}</div>
+                        <div><strong>Why it matters:</strong> {kb.whyItMatters}</div>
+                        {kb.gauntletFixture && (
+                          <div><strong>Gauntlet fixture:</strong> <span className="mono">{kb.gauntletFixture}</span></div>
+                        )}
+                        <pre className="mono" style={{ margin: 0, padding: 10, borderRadius: 10, background: 'rgba(11,13,16,0.8)', fontSize: 11, overflowX: 'auto' }}>
+                          {kb.remediationSnippet}
+                        </pre>
+                      </div>
+                    </details>
+                  );
+                })()}
               </article>
             ))}
             {findings.length === 0 && (

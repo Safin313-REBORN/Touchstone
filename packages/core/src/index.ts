@@ -5,6 +5,7 @@ export * from './policy.js';
 export * from './prober.js';
 export * from './scoring.js';
 export * from './passport.js';
+export * from './knowledge.js';
 
 import { validateManifest, validateNetwork, validateLinks, resolveNetworkEntry } from './validators.js';
 import { analyzeGraph } from './graph.js';
