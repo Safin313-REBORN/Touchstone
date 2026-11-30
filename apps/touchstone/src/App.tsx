@@ -3,6 +3,7 @@ import type { GraphAnalysis, PassportReport } from '@touchstone/core';
 import { LiquidBackground } from './components/LiquidBackground';
 import { Navbar, type RouteId } from './components/Navbar';
 import { ConsentModal, type ConsentPromptRequest } from './components/ConsentModal';
+import { CookieBanner } from './components/CookieBanner';
 import {
   clearAuditHistory,
   loadAuditHistory,
@@ -21,11 +22,15 @@ import { GauntletPage } from './pages/GauntletPage';
 import { PassportPage } from './pages/PassportPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { DocsKitPage } from './pages/DocsKitPage';
+import { LegalTrustPage } from './pages/LegalTrustPage';
 
 function getInitialRoute(): RouteId {
   const hash = window.location.hash.replace(/^#\/?/, '');
-  if (['console', 'gauntlet', 'passport', 'kit', 'docs', 'settings'].includes(hash)) {
+  if (['console', 'gauntlet', 'passport', 'kit', 'docs', 'settings', 'legal'].includes(hash)) {
     return hash as RouteId;
+  }
+  if (['privacy', 'terms', 'cookies', 'deletion'].includes(hash)) {
+    return 'legal';
   }
   return 'landing';
 }
@@ -182,14 +187,44 @@ export const App: React.FC = () => {
           {(route === 'kit' || route === 'docs') && (
             <DocsKitPage mode={route} onNavigate={navigate} />
           )}
+          {route === 'legal' && (
+            <LegalTrustPage
+              onDataDeleted={() => {
+                setHistory([]);
+                setIntelCount(0);
+                setByok(loadByokProfile());
+              }}
+            />
+          )}
         </div>
 
-        <footer className="container no-print" style={{ paddingTop: 24, paddingBottom: 36, display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, color: 'var(--text-60)', fontSize: 13 }}>
-          <span>Touchstone · Open Agentic Web Challenge · Apache-2.0 (Runtime: nsDeploy / Neuro SAN)</span>
-          <span>Reports describe what was checked at one moment. They are not a guarantee of safety.</span>
+        <footer className="container no-print" style={{ paddingTop: 24, paddingBottom: 40, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16, color: 'var(--text-78)', fontSize: 13, borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+          <span>Touchstone · Open Agentic Web · Apache-2.0 · Free, no hidden fees</span>
+          <nav aria-label="Legal and compliance" style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+            {[
+              { id: 'privacy', label: 'Privacy Policy' },
+              { id: 'terms', label: 'Terms' },
+              { id: 'cookies', label: 'Cookies' },
+              { id: 'legal', label: 'Refunds & Trust' },
+              { id: 'deletion', label: 'Data Deletion' }
+            ].map((l) => (
+              <a
+                key={l.id}
+                href={`#/${l.id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('legal');
+                }}
+                style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', textDecoration: 'underline' }}
+              >
+                {l.label}
+              </a>
+            ))}
+          </nav>
         </footer>
       </div>
 
+      <CookieBanner onNavigate={navigate} />
       <ConsentModal request={consentPrompt} onDecision={handleConsentDecision} />
     </>
   );

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-export type RouteId = 'landing' | 'console' | 'gauntlet' | 'passport' | 'kit' | 'docs' | 'settings';
+export type RouteId = 'landing' | 'console' | 'gauntlet' | 'passport' | 'kit' | 'docs' | 'settings' | 'legal';
 
 interface NavbarProps {
   route: RouteId;

@@ -23,6 +23,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   onToggleMetaballs
 }) => {
   const [draft, setDraft] = useState<ByokProfile>(byok);
+  const [formConsent, setFormConsent] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [testing, setTesting] = useState(false);
 
@@ -181,8 +182,22 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               />
             </div>
 
+            <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: 13, color: 'var(--text-78)', cursor: 'pointer' }}>
+              <input
+                type="checkbox"
+                checked={formConsent}
+                onChange={(e) => setFormConsent(e.target.checked)}
+                required
+                style={{ minWidth: 18, minHeight: 18, marginTop: 2 }}
+              />
+              <span>
+                I am 13+ (or 16+ in EEA) and explicitly consent to storing only this necessary configuration in my
+                browser&apos;s localStorage.
+              </span>
+            </label>
+
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 4 }}>
-              <button type="submit" className="btn primary">Save on this device</button>
+              <button type="submit" className="btn primary" disabled={!formConsent}>Save on this device</button>
               <button type="button" className="btn" onClick={handleTestConnection} disabled={testing}>
                 {testing ? 'Testing…' : 'Test connection'}
               </button>
