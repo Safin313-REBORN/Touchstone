@@ -105,6 +105,9 @@ export const GauntletPage: React.FC<GauntletPageProps> = ({
 
       <div className="glass" style={{ padding: 0, overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }} aria-label="Gauntlet results">
+          <caption style={{ padding: '12px 18px', textAlign: 'left', fontSize: 13, color: 'var(--text-60)' }}>
+            Table 1: 9-fixture conformance matrix executed against {fixturesOrigin}
+          </caption>
           <thead>
             <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.14)' }}>
               <th style={{ padding: '14px 18px', fontSize: 12, textTransform: 'uppercase', color: 'var(--text-60)' }}>Fixture</th>

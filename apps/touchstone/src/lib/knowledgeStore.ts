@@ -12,6 +12,7 @@ const LS_FALLBACK_KEY = 'touchstone_intel_passports_v1';
 
 export interface StoredIntelRecord {
   id: string;
+  ownerId: string;
   targetUrl: string;
   networkName: string;
   score: number;
@@ -38,9 +39,10 @@ function openDb(): Promise<IDBDatabase> {
   });
 }
 
-export async function savePassportToIntelDb(report: PassportReport): Promise<void> {
+export async function savePassportToIntelDb(report: PassportReport, ownerId = 'anonymous'): Promise<void> {
   const record: StoredIntelRecord = {
-    id: `${report.targetUrl}::${report.checkedAt}`,
+    id: `${ownerId}::${report.targetUrl}::${report.checkedAt}`,
+    ownerId,
     targetUrl: report.targetUrl,
     networkName: report.networkName,
     score: report.score,
@@ -69,7 +71,7 @@ export async function savePassportToIntelDb(report: PassportReport): Promise<voi
   }
 }
 
-export async function listIntelPassports(): Promise<StoredIntelRecord[]> {
+export async function listIntelPassports(ownerId = 'anonymous'): Promise<StoredIntelRecord[]> {
   try {
     const db = await openDb();
     const items = await new Promise<StoredIntelRecord[]>((resolve, reject) => {
@@ -79,22 +81,36 @@ export async function listIntelPassports(): Promise<StoredIntelRecord[]> {
       req.onerror = () => reject(req.error);
     });
     db.close();
-    return items.sort((a, b) => b.checkedAt.localeCompare(a.checkedAt));
+    // Row-Level Security: only return records owned by the active identity
+    return items
+      .filter((r) => (r.ownerId || 'anonymous') === ownerId)
+      .sort((a, b) => b.checkedAt.localeCompare(a.checkedAt));
   } catch {
     try {
-      return JSON.parse(localStorage.getItem(LS_FALLBACK_KEY) || '[]') as StoredIntelRecord[];
+      const all = JSON.parse(localStorage.getItem(LS_FALLBACK_KEY) || '[]') as StoredIntelRecord[];
+      return all.filter((r) => (r.ownerId || 'anonymous') === ownerId);
     } catch {
       return [];
     }
   }
 }
 
-export async function clearIntelDatabase(): Promise<void> {
+export async function clearIntelDatabase(ownerId?: string): Promise<void> {
   try {
     const db = await openDb();
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(STORE_PASSPORTS, 'readwrite');
-      tx.objectStore(STORE_PASSPORTS).clear();
+      const store = tx.objectStore(STORE_PASSPORTS);
+      if (!ownerId) {
+        store.clear();
+      } else {
+        const req = store.getAll();
+        req.onsuccess = () => {
+          for (const item of (req.result as StoredIntelRecord[]) || []) {
+            if ((item.ownerId || 'anonymous') === ownerId) store.delete(item.id);
+          }
+        };
+      }
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
     });
@@ -102,7 +118,20 @@ export async function clearIntelDatabase(): Promise<void> {
   } catch {
     // ignore
   }
-  localStorage.removeItem(LS_FALLBACK_KEY);
+  if (!ownerId) localStorage.removeItem(LS_FALLBACK_KEY);
+}
+
+export async function importIntelDatabaseJson(rawJson: string, ownerId = 'anonymous'): Promise<number> {
+  const parsed = JSON.parse(rawJson) as { storedPassports?: StoredIntelRecord[] };
+  const list = Array.isArray(parsed.storedPassports) ? parsed.storedPassports : [];
+  let count = 0;
+  for (const item of list) {
+    if (item?.report?.networkName) {
+      await savePassportToIntelDb(item.report, ownerId);
+      count++;
+    }
+  }
+  return count;
 }
 
 export async function exportIntelDatabaseJson(): Promise<string> {

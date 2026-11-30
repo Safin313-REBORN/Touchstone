@@ -7,6 +7,7 @@ export type RouteId =
   | 'docs'
   | 'settings'
   | 'legal'
+  | 'account'
   | 'not_found';
 
 export const SITE_ORIGIN = 'https://touchstone-chi-two.vercel.app';
@@ -75,6 +76,13 @@ export const ROUTE_META: Record<RouteId, RouteMeta> = {
       'Privacy policy, terms of service, cookie policy, refund policy, business details, accessibility statement, and one-click data deletion.',
     breadcrumb: 'Trust & Legal'
   },
+  account: {
+    path: '/account',
+    title: 'Account, Verification & Access Control | Touchstone',
+    description:
+      'Sign in, verify email, reset password, manage Row-Level Security ownership, or delete your Touchstone account.',
+    breadcrumb: 'Account'
+  },
   not_found: {
     path: '/404',
     title: '404 Page Not Found | Touchstone',
@@ -118,6 +126,9 @@ export function parseLocationToRoute(pathname: string, hash: string): RouteId {
     case '/cookies':
     case '/deletion':
       return 'legal';
+    case '/account':
+    case '/login':
+      return 'account';
     default:
       return 'not_found';
   }

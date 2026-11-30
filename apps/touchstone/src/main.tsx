@@ -8,9 +8,12 @@ import '@fontsource/fraunces/600-italic.css';
 import '@fontsource/jetbrains-mono/500.css';
 import './styles/liquid-glass.css';
 import { App } from './App';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </React.StrictMode>
 );

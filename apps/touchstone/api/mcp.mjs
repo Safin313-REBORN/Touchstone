@@ -1,4 +1,4 @@
-import { lookupRuleKnowledge, runServerAudit, searchKnowledge, setCors, verifyPassport } from './_lib.mjs';
+import { lookupRuleKnowledge, rateLimit, runServerAudit, searchKnowledge, setCors, verifyPassport } from './_lib.mjs';
 
 const MCP_TOOLS = [
   {
@@ -41,6 +41,7 @@ const MCP_TOOLS = [
 export default async function handler(req, res) {
   setCors(res);
   if (req.method === 'OPTIONS') return res.status(204).end();
+  if (!rateLimit(req, res, 30, 60_000)) return;
 
   if (req.method === 'GET') {
     return res.status(200).json({

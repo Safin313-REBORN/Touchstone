@@ -8,6 +8,8 @@ import { CookieBanner } from './components/CookieBanner';
 import { ScrollProgress } from './components/ScrollProgress';
 import { FloatingControls } from './components/FloatingControls';
 import { SiteSearchModal } from './components/SiteSearchModal';
+import { OnboardingModal } from './components/OnboardingModal';
+import { reportClientError } from './components/ErrorBoundary';
 import { parseLocationToRoute, ROUTE_META, SITE_ORIGIN } from './lib/routes';
 import {
   clearAuditHistory,
@@ -28,6 +30,7 @@ import { PassportPage } from './pages/PassportPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { DocsKitPage } from './pages/DocsKitPage';
 import { LegalTrustPage } from './pages/LegalTrustPage';
+import { AccountPage, type AuthUser } from './pages/AccountPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 function getInitialRoute(): RouteId {
@@ -44,6 +47,8 @@ export const App: React.FC = () => {
     }
   });
   const [searchOpen, setSearchOpen] = useState(false);
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [metaballs, setMetaballs] = useState(() =>
     typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('metaballs') === '1'
   );
@@ -66,7 +71,23 @@ export const App: React.FC = () => {
   const [explanation, setExplanation] = useState('');
 
   useEffect(() => {
-    listIntelPassports().then((items) => setIntelCount(items.length)).catch(() => {});
+    const owner = authUser?.id || 'anonymous';
+    listIntelPassports(owner).then((items) => setIntelCount(items.length)).catch(() => {});
+  }, [authUser?.id]);
+
+  useEffect(() => {
+    fetch('/api/auth').then((r) => (r.ok ? r.json() : null)).then((d) => {
+      if (d?.authenticated && d.user) setAuthUser(d.user);
+    }).catch(() => {});
+
+    const onErr = (e: ErrorEvent) => reportClientError(e.message, e.error?.stack);
+    const onRej = (e: PromiseRejectionEvent) => reportClientError(String(e.reason));
+    window.addEventListener('error', onErr);
+    window.addEventListener('unhandledrejection', onRej);
+    return () => {
+      window.removeEventListener('error', onErr);
+      window.removeEventListener('unhandledrejection', onRej);
+    };
   }, []);
   const [steps, setSteps] = useState<AuditStep[]>([
     { agent: 'Scout', status: 'wait', detail: 'Waiting for target URL' },
@@ -153,6 +174,18 @@ export const App: React.FC = () => {
     } else if (robotsEl) {
       robotsEl.remove();
     }
+
+    // First-party privacy-respecting pageview analytics
+    try {
+      fetch('/api/telemetry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'pageview', path: meta.path }),
+        keepalive: true
+      }).catch(() => {});
+    } catch {
+      // ignore
+    }
   }, [route]);
 
   const navigate = useCallback((next: RouteId) => {
@@ -203,7 +236,9 @@ export const App: React.FC = () => {
         const saved = saveAuditHistoryEntry(res.report);
         setHistory(saved.history);
         setPinChanged(saved.pinChanged);
-        savePassportToIntelDb(res.report).then(() => listIntelPassports().then((items) => setIntelCount(items.length))).catch(() => {});
+        savePassportToIntelDb(res.report, authUser?.id || 'anonymous')
+          .then(() => listIntelPassports(authUser?.id || 'anonymous').then((items) => setIntelCount(items.length)))
+          .catch(() => {});
         setExplanation(res.explanation);
       } catch (err) {
         setAuditError((err as Error).message);
@@ -285,6 +320,13 @@ export const App: React.FC = () => {
               }}
             />
           )}
+          {route === 'account' && (
+            <AccountPage
+              user={authUser}
+              onUserChange={setAuthUser}
+              onStartOnboarding={() => setOnboardingOpen(true)}
+            />
+          )}
           {route === 'not_found' && (
             <NotFoundPage onNavigate={navigate} />
           )}
@@ -292,7 +334,17 @@ export const App: React.FC = () => {
 
         <footer className="container no-print" style={{ paddingTop: 24, paddingBottom: 40, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16, color: 'var(--text-78)', fontSize: 13, borderTop: '1px solid rgba(255,255,255,0.1)' }}>
           <span>© 2026 Touchstone · Open Agentic Web · Apache-2.0 · Free, no hidden fees · Last updated: 30 Nov 2026</span>
-          <nav aria-label="Legal and compliance" style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+          <nav aria-label="Legal and account" style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+            <a
+              href="/account"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate('account');
+              }}
+              style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', textDecoration: 'underline' }}
+            >
+              {authUser ? `Account (${authUser.email})` : 'Account'}
+            </a>
             {[
               { id: 'privacy', label: 'Privacy Policy' },
               { id: 'terms', label: 'Terms' },
@@ -317,6 +369,7 @@ export const App: React.FC = () => {
       </div>
 
       <FloatingControls />
+      <OnboardingModal forceOpen={onboardingOpen} onCloseForce={() => setOnboardingOpen(false)} onNavigate={navigate} />
       <SiteSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} onNavigate={navigate} />
       <CookieBanner onNavigate={navigate} />
       <ConsentModal request={consentPrompt} onDecision={handleConsentDecision} />

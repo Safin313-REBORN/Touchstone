@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { BENCHMARK_SITES_DATASET, searchKnowledge, THREAT_CORPUS } from '@touchstone/core';
-import { clearIntelDatabase, exportIntelDatabaseJson, listIntelPassports } from '../lib/knowledgeStore';
+import { clearIntelDatabase, exportIntelDatabaseJson, importIntelDatabaseJson, listIntelPassports } from '../lib/knowledgeStore';
 import type { RouteId } from '../components/Navbar';
 
 interface DocsKitPageProps {
@@ -11,6 +11,7 @@ interface DocsKitPageProps {
 export const DocsKitPage: React.FC<DocsKitPageProps> = ({ mode, onNavigate }) => {
   const [query, setQuery] = useState('');
   const [storedCount, setStoredCount] = useState(0);
+  const [backupMsg, setBackupMsg] = useState<string | null>(null);
   const rules = searchKnowledge(query);
 
   useEffect(() => {
@@ -31,6 +32,21 @@ export const DocsKitPage: React.FC<DocsKitPageProps> = ({ mode, onNavigate }) =>
   const handleClearDb = async () => {
     await clearIntelDatabase();
     setStoredCount(0);
+    setBackupMsg('Cleared local database.');
+  };
+
+  const handleRestoreDb = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const restored = await importIntelDatabaseJson(text);
+      const items = await listIntelPassports();
+      setStoredCount(items.length);
+      setBackupMsg(`Restored ${restored} Passport(s) from backup.`);
+    } catch (err) {
+      setBackupMsg(`Restore failed: ${(err as Error).message}`);
+    }
   };
 
   return (
@@ -71,9 +87,14 @@ export const DocsKitPage: React.FC<DocsKitPageProps> = ({ mode, onNavigate }) =>
             Export all stored signed Passports, threat signatures, and benchmark profiles as JSON.
           </div>
         </div>
-        <div style={{ display: 'flex', gap: 10 }}>
-          <button type="button" className="btn primary" onClick={handleExportDb}>Export Intel DB (JSON)</button>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+          <button type="button" className="btn primary" onClick={handleExportDb}>Backup DB (JSON)</button>
+          <label className="btn" style={{ cursor: 'pointer' }}>
+            Restore Backup
+            <input type="file" accept="application/json" onChange={handleRestoreDb} style={{ display: 'none' }} />
+          </label>
           <button type="button" className="btn" onClick={handleClearDb}>Clear Stored Passports</button>
+          {backupMsg && <span role="status" style={{ fontSize: 12, color: 'var(--mint)' }}>{backupMsg}</span>}
         </div>
       </div>
 

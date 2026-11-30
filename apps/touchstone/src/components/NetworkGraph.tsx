@@ -79,6 +79,9 @@ export const NetworkGraph: React.FC<NetworkGraphProps> = ({ graph, networkName }
           );
         })}
       </div>
+      <figcaption style={{ marginTop: 10, fontSize: 12, color: 'var(--text-60)' }}>
+        Figure: Internal agent delegation graph for {networkName} (front agent highlighted in brass; cycles/missing in rose).
+      </figcaption>
     </section>
   );
 };

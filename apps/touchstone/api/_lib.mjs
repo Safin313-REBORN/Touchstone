@@ -9,6 +9,26 @@ import {
 
 export const SPEC_PIN_COMMIT = 'e4a8727d5c6807233b8976f28494bbdac7bc1c6e';
 
+const rateBuckets = new Map();
+
+export function rateLimit(req, res, maxRequests = 30, windowMs = 60_000) {
+  const fwd = req.headers?.['x-forwarded-for'];
+  const ip = (Array.isArray(fwd) ? fwd[0] : String(fwd || 'local')).split(',')[0].trim();
+  const now = Date.now();
+  const bucket = rateBuckets.get(ip) || [];
+  const fresh = bucket.filter((ts) => now - ts < windowMs);
+  if (fresh.length >= maxRequests) {
+    res.setHeader('Retry-After', String(Math.ceil(windowMs / 1000)));
+    res.status(429).json({ error: 'Too many requests. Please slow down and try again shortly.' });
+    return false;
+  }
+  fresh.push(now);
+  rateBuckets.set(ip, fresh);
+  res.setHeader('X-RateLimit-Limit', String(maxRequests));
+  res.setHeader('X-RateLimit-Remaining', String(maxRequests - fresh.length));
+  return true;
+}
+
 export function setCors(res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
