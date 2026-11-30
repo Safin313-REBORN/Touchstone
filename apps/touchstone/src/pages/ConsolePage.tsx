@@ -3,6 +3,7 @@ import { lookupRuleKnowledge, type GraphAnalysis, type PassportReport } from '@t
 import type { AuditHistoryEntry, AuditStep, ByokProfile, ConsentRecord } from '../lib/runtimeClient';
 import { askConciergeFollowUp, type ConciergeMessage } from '../lib/agenticLoop';
 import { NetworkGraph } from '../components/NetworkGraph';
+import { downloadJsonFile } from '../lib/download';
 import type { RouteId } from '../components/Navbar';
 
 interface ConsolePageProps {
@@ -77,13 +78,7 @@ export const ConsolePage: React.FC<ConsolePageProps> = ({
 
   const downloadJson = () => {
     if (!report) return;
-    const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `passport-${report.networkName}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadJsonFile(`passport-${report.networkName}.json`, report);
   };
 
   return (

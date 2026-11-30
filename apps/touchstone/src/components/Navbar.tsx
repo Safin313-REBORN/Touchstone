@@ -80,6 +80,7 @@ export const Navbar: React.FC<NavbarProps> = ({ route, onNavigate, theme, onTogg
   const handleNav = (id: RouteId, e?: React.MouseEvent) => {
     e?.preventDefault();
     setMobileOpen(false);
+    setHighlight((h) => ({ ...h, visible: false }));
     onNavigate(id);
   };
 

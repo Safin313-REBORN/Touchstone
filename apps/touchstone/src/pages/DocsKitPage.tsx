@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { BENCHMARK_SITES_DATASET, searchKnowledge, THREAT_CORPUS } from '@touchstone/core';
 import { clearIntelDatabase, exportIntelDatabaseJson, importIntelDatabaseJson, listIntelPassports } from '../lib/knowledgeStore';
+import { downloadJsonFile } from '../lib/download';
 import type { RouteId } from '../components/Navbar';
 
 interface DocsKitPageProps {
@@ -20,13 +21,7 @@ export const DocsKitPage: React.FC<DocsKitPageProps> = ({ mode, onNavigate }) =>
 
   const handleExportDb = async () => {
     const json = await exportIntelDatabaseJson();
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'touchstone-intel-db.json';
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadJsonFile('touchstone-intel-db.json', json);
   };
 
   const handleClearDb = async () => {

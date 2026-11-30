@@ -124,6 +124,21 @@ export interface RunAuditCallbacks {
   onOriginsChange: (origins: ConsentRecord[]) => void;
 }
 
+async function fetchWithTimeout(url: string, timeoutMs = 15_000): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { credentials: 'omit', signal: controller.signal });
+  } catch (err) {
+    if ((err as Error).name === 'AbortError') {
+      throw new Error(`Timed out after ${timeoutMs / 1000}s fetching ${url}`);
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function runLiveAudit(
   targetInput: string,
   byok: ByokProfile,
@@ -155,6 +170,8 @@ export async function runLiveAudit(
   ];
   callbacks.onStep([...steps]);
 
+  const localLog = [...consentLog];
+
   const checkOriginConsent = async (url: string, purpose: string): Promise<boolean> => {
     const u = new URL(url);
     if (u.origin === window.location.origin) {
@@ -167,13 +184,13 @@ export async function runLiveAudit(
     const approved = await callbacks.requestConsent(u.origin, url, purpose);
     const decision = approved ? 'approved' : 'denied';
     sessionDecisions.set(u.origin, decision);
-    consentLog.unshift({
+    localLog.unshift({
       origin: u.origin,
       purpose,
       decision,
       timestamp: new Date().toISOString()
     });
-    callbacks.onOriginsChange([...consentLog]);
+    callbacks.onOriginsChange([...localLog]);
     return approved;
   };
 
@@ -193,10 +210,10 @@ export async function runLiveAudit(
   callbacks.onStep([...steps]);
 
   // Plain GET: no cookies, no Authorization header, no BYOK key
-  let manResp = await fetch(manifestUrl, { credentials: 'omit' });
+  let manResp = await fetchWithTimeout(manifestUrl);
   if (!manResp.ok && baseUrl !== parsed.origin) {
     baseUrl = parsed.origin;
-    manResp = await fetch(`${baseUrl}/agent-manifest.json`, { credentials: 'omit' });
+    manResp = await fetchWithTimeout(`${baseUrl}/agent-manifest.json`);
   }
   if (!manResp.ok) {
     throw new Error(`HTTP ${manResp.status} fetching ${baseUrl}/agent-manifest.json`);
@@ -218,14 +235,14 @@ export async function runLiveAudit(
   const netOk = await checkOriginConsent(netUrl, 'Fetch resolved network definition');
   if (!netOk) throw new Error(`Consent denied for ${new URL(netUrl).origin}`);
 
-  const netResp = await fetch(netUrl, { credentials: 'omit' });
+  const netResp = await fetchWithTimeout(netUrl);
   if (!netResp.ok) throw new Error(`HTTP ${netResp.status} fetching ${netUrl}`);
   const networkRaw = await netResp.text();
 
   let linksRaw: string | null = null;
   try {
     const linksUrl = `${baseUrl}/links.json`;
-    const lr = await fetch(linksUrl, { credentials: 'omit' });
+    const lr = await fetchWithTimeout(linksUrl, 5000);
     if (lr.ok) linksRaw = await lr.text();
   } catch {
     // links.json is optional

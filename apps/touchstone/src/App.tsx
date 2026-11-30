@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import type { GraphAnalysis, PassportReport } from '@touchstone/core';
 import { LiquidBackground } from './components/LiquidBackground';
 import { Navbar, type RouteId } from './components/Navbar';
@@ -24,14 +24,16 @@ import {
 } from './lib/runtimeClient';
 import { listIntelPassports, savePassportToIntelDb } from './lib/knowledgeStore';
 import { LandingPage } from './pages/LandingPage';
-import { ConsolePage } from './pages/ConsolePage';
-import { GauntletPage } from './pages/GauntletPage';
-import { PassportPage } from './pages/PassportPage';
-import { SettingsPage } from './pages/SettingsPage';
-import { DocsKitPage } from './pages/DocsKitPage';
-import { LegalTrustPage } from './pages/LegalTrustPage';
-import { AccountPage, type AuthUser } from './pages/AccountPage';
-import { NotFoundPage } from './pages/NotFoundPage';
+import type { AuthUser } from './pages/AccountPage';
+
+const ConsolePage = lazy(() => import('./pages/ConsolePage').then((m) => ({ default: m.ConsolePage })));
+const GauntletPage = lazy(() => import('./pages/GauntletPage').then((m) => ({ default: m.GauntletPage })));
+const PassportPage = lazy(() => import('./pages/PassportPage').then((m) => ({ default: m.PassportPage })));
+const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
+const DocsKitPage = lazy(() => import('./pages/DocsKitPage').then((m) => ({ default: m.DocsKitPage })));
+const LegalTrustPage = lazy(() => import('./pages/LegalTrustPage').then((m) => ({ default: m.LegalTrustPage })));
+const AccountPage = lazy(() => import('./pages/AccountPage').then((m) => ({ default: m.AccountPage })));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
 
 function getInitialRoute(): RouteId {
   return parseLocationToRoute(window.location.pathname, window.location.hash);
@@ -264,72 +266,82 @@ export const App: React.FC = () => {
 
         <div id="main-content" style={{ flex: 1 }}>
           <Breadcrumbs route={route} onNavigate={navigate} />
-          {route === 'landing' && (
-            <LandingPage onNavigate={navigate} onStartAudit={handleRunAudit} />
-          )}
-          {route === 'console' && (
-            <ConsolePage
-              targetUrl={targetUrl}
-              onChangeTargetUrl={setTargetUrl}
-              onRunAudit={handleRunAudit}
-              running={running}
-              error={auditError}
-              steps={steps}
-              report={report}
-              graph={graph}
-              pinChanged={pinChanged}
-              history={history}
-              intelCount={intelCount}
-              onClearHistory={() => {
-                clearAuditHistory();
-                setHistory([]);
-              }}
-              explanation={explanation}
-              origins={consentLog}
-              byok={byok}
-              onNavigate={navigate}
-            />
-          )}
-          {route === 'gauntlet' && (
-            <GauntletPage
-              fixturesOrigin={fixturesOrigin}
-              onChangeFixturesOrigin={setFixturesOrigin}
-            />
-          )}
-          {route === 'passport' && (
-            <PassportPage report={report} onNavigate={navigate} />
-          )}
-          {route === 'settings' && (
-            <SettingsPage
-              byok={byok}
-              onChangeByok={setByok}
-              consentLog={consentLog}
-              metaballs={metaballs}
-              onToggleMetaballs={setMetaballs}
-            />
-          )}
-          {(route === 'kit' || route === 'docs') && (
-            <DocsKitPage mode={route} onNavigate={navigate} />
-          )}
-          {route === 'legal' && (
-            <LegalTrustPage
-              onDataDeleted={() => {
-                setHistory([]);
-                setIntelCount(0);
-                setByok(loadByokProfile());
-              }}
-            />
-          )}
-          {route === 'account' && (
-            <AccountPage
-              user={authUser}
-              onUserChange={setAuthUser}
-              onStartOnboarding={() => setOnboardingOpen(true)}
-            />
-          )}
-          {route === 'not_found' && (
-            <NotFoundPage onNavigate={navigate} />
-          )}
+          <Suspense
+            fallback={
+              <div className="container" style={{ paddingTop: 48 }}>
+                <div className="glass" style={{ padding: 24 }}>
+                  Loading…
+                </div>
+              </div>
+            }
+          >
+            {route === 'landing' && (
+              <LandingPage onNavigate={navigate} onStartAudit={handleRunAudit} />
+            )}
+            {route === 'console' && (
+              <ConsolePage
+                targetUrl={targetUrl}
+                onChangeTargetUrl={setTargetUrl}
+                onRunAudit={handleRunAudit}
+                running={running}
+                error={auditError}
+                steps={steps}
+                report={report}
+                graph={graph}
+                pinChanged={pinChanged}
+                history={history}
+                intelCount={intelCount}
+                onClearHistory={() => {
+                  clearAuditHistory();
+                  setHistory([]);
+                }}
+                explanation={explanation}
+                origins={consentLog}
+                byok={byok}
+                onNavigate={navigate}
+              />
+            )}
+            {route === 'gauntlet' && (
+              <GauntletPage
+                fixturesOrigin={fixturesOrigin}
+                onChangeFixturesOrigin={setFixturesOrigin}
+              />
+            )}
+            {route === 'passport' && (
+              <PassportPage report={report} onNavigate={navigate} />
+            )}
+            {route === 'settings' && (
+              <SettingsPage
+                byok={byok}
+                onChangeByok={setByok}
+                consentLog={consentLog}
+                metaballs={metaballs}
+                onToggleMetaballs={setMetaballs}
+              />
+            )}
+            {(route === 'kit' || route === 'docs') && (
+              <DocsKitPage mode={route} onNavigate={navigate} />
+            )}
+            {route === 'legal' && (
+              <LegalTrustPage
+                onDataDeleted={() => {
+                  setHistory([]);
+                  setIntelCount(0);
+                  setByok(loadByokProfile());
+                }}
+              />
+            )}
+            {route === 'account' && (
+              <AccountPage
+                user={authUser}
+                onUserChange={setAuthUser}
+                onStartOnboarding={() => setOnboardingOpen(true)}
+              />
+            )}
+            {route === 'not_found' && (
+              <NotFoundPage onNavigate={navigate} />
+            )}
+          </Suspense>
         </div>
 
         <footer className="container no-print" style={{ paddingTop: 24, paddingBottom: 40, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16, color: 'var(--text-78)', fontSize: 13, borderTop: '1px solid rgba(255,255,255,0.1)' }}>

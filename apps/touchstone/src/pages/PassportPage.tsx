@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { renderBadgeSvg, verifyPassport, type PassportReport } from '@touchstone/core';
+import { downloadJsonFile } from '../lib/download';
 import type { RouteId } from '../components/Navbar';
 
 interface PassportPageProps {
@@ -68,13 +69,7 @@ export const PassportPage: React.FC<PassportPageProps> = ({ report, onNavigate }
   };
 
   const downloadJson = () => {
-    const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `passport-${report.networkName}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadJsonFile(`passport-${report.networkName}.json`, report);
   };
 
   return (
