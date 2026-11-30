@@ -1,5 +1,6 @@
 node_modules/
 src/
+public/
 package.json
 tsconfig.json
 vite.config.ts
