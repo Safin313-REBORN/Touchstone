@@ -4,8 +4,63 @@ import {
   generatePassportKeyPair,
   signPassport,
   type Finding,
+  type GraphAnalysis,
   type PassportReport
 } from '@touchstone/core';
+
+export interface AuditHistoryEntry {
+  targetUrl: string;
+  networkName: string;
+  score: number;
+  verdict: PassportReport['verdict'];
+  checkedAt: string;
+  manifestSha256: string;
+  networkSha256: string;
+}
+
+const HISTORY_STORAGE_KEY = 'touchstone_audit_history_v1';
+
+export function loadAuditHistory(): AuditHistoryEntry[] {
+  try {
+    const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as AuditHistoryEntry[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveAuditHistoryEntry(report: PassportReport): {
+  history: AuditHistoryEntry[];
+  pinChanged: boolean | null;
+} {
+  const existing = loadAuditHistory();
+  const prev = existing.find((h) => h.targetUrl === report.targetUrl);
+  const pinChanged = prev
+    ? prev.manifestSha256 !== report.pins.manifestSha256 || prev.networkSha256 !== report.pins.networkSha256
+    : null;
+
+  const entry: AuditHistoryEntry = {
+    targetUrl: report.targetUrl,
+    networkName: report.networkName,
+    score: report.score,
+    verdict: report.verdict,
+    checkedAt: report.checkedAt,
+    manifestSha256: report.pins.manifestSha256,
+    networkSha256: report.pins.networkSha256
+  };
+
+  const next = [entry, ...existing.filter((h) => h.targetUrl !== report.targetUrl)].slice(0, 10);
+  try {
+    localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage errors
+  }
+  return { history: next, pinChanged };
+}
+
+export function clearAuditHistory(): void {
+  localStorage.removeItem(HISTORY_STORAGE_KEY);
+}
 
 export type InferenceMode = 'none' | 'byok' | 'mock';
 
@@ -75,7 +130,7 @@ export async function runLiveAudit(
   sessionDecisions: Map<string, 'approved' | 'denied'>,
   consentLog: ConsentRecord[],
   callbacks: RunAuditCallbacks
-): Promise<{ report: PassportReport; explanation: string }> {
+): Promise<{ report: PassportReport; graph?: GraphAnalysis; explanation: string }> {
   const trimmed = targetInput.trim();
   const parsed = new URL(trimmed);
   const pathParts = parsed.pathname.split('/').filter(Boolean);
@@ -138,9 +193,13 @@ export async function runLiveAudit(
   callbacks.onStep([...steps]);
 
   // Plain GET: no cookies, no Authorization header, no BYOK key
-  const manResp = await fetch(manifestUrl, { credentials: 'omit' });
+  let manResp = await fetch(manifestUrl, { credentials: 'omit' });
+  if (!manResp.ok && baseUrl !== parsed.origin) {
+    baseUrl = parsed.origin;
+    manResp = await fetch(`${baseUrl}/agent-manifest.json`, { credentials: 'omit' });
+  }
   if (!manResp.ok) {
-    throw new Error(`HTTP ${manResp.status} fetching ${manifestUrl}`);
+    throw new Error(`HTTP ${manResp.status} fetching ${baseUrl}/agent-manifest.json`);
   }
   const redirectedOrigin = new URL(manResp.url).origin;
   if (redirectedOrigin !== parsed.origin) {
@@ -224,7 +283,7 @@ export async function runLiveAudit(
   callbacks.onStep([...steps]);
 
   const explanation = await generateExplanation(signed, auditOut.findings, byok);
-  return { report: signed, explanation };
+  return { report: signed, graph: auditOut.graph, explanation };
 }
 
 async function generateExplanation(

@@ -1,11 +1,15 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import type { PassportReport } from '@touchstone/core';
+import type { GraphAnalysis, PassportReport } from '@touchstone/core';
 import { LiquidBackground } from './components/LiquidBackground';
 import { Navbar, type RouteId } from './components/Navbar';
 import { ConsentModal, type ConsentPromptRequest } from './components/ConsentModal';
 import {
+  clearAuditHistory,
+  loadAuditHistory,
   loadByokProfile,
   runLiveAudit,
+  saveAuditHistoryEntry,
+  type AuditHistoryEntry,
   type AuditStep,
   type ByokProfile,
   type ConsentRecord
@@ -42,6 +46,9 @@ export const App: React.FC = () => {
   const [running, setRunning] = useState(false);
   const [auditError, setAuditError] = useState<string | null>(null);
   const [report, setReport] = useState<PassportReport | null>(null);
+  const [graph, setGraph] = useState<GraphAnalysis | undefined>(undefined);
+  const [pinChanged, setPinChanged] = useState<boolean | null>(null);
+  const [history, setHistory] = useState<AuditHistoryEntry[]>(() => loadAuditHistory());
   const [explanation, setExplanation] = useState('');
   const [steps, setSteps] = useState<AuditStep[]>([
     { agent: 'Scout', status: 'wait', detail: 'Waiting for target URL' },
@@ -100,6 +107,10 @@ export const App: React.FC = () => {
           }
         );
         setReport(res.report);
+        setGraph(res.graph);
+        const saved = saveAuditHistoryEntry(res.report);
+        setHistory(saved.history);
+        setPinChanged(saved.pinChanged);
         setExplanation(res.explanation);
       } catch (err) {
         setAuditError((err as Error).message);
@@ -129,6 +140,13 @@ export const App: React.FC = () => {
               error={auditError}
               steps={steps}
               report={report}
+              graph={graph}
+              pinChanged={pinChanged}
+              history={history}
+              onClearHistory={() => {
+                clearAuditHistory();
+                setHistory([]);
+              }}
               explanation={explanation}
               origins={consentLog}
               byok={byok}

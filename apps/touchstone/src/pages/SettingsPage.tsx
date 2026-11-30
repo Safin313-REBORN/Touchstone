@@ -24,6 +24,36 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 }) => {
   const [draft, setDraft] = useState<ByokProfile>(byok);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [testing, setTesting] = useState(false);
+
+  const handleTestConnection = async () => {
+    if (!draft.routerUrl) {
+      setStatusMsg('Enter a Router base URL first.');
+      return;
+    }
+    setTesting(true);
+    setStatusMsg(null);
+    const t0 = performance.now();
+    try {
+      const headers: Record<string, string> = {};
+      if (draft.apiKey) headers.Authorization = `Bearer ${draft.apiKey}`;
+      const resp = await fetch(`${draft.routerUrl.replace(/\/$/, '')}/models`, {
+        method: 'GET',
+        headers,
+        credentials: 'omit'
+      });
+      const ms = Math.round(performance.now() - t0);
+      setStatusMsg(
+        resp.ok
+          ? `Router reachable (HTTP ${resp.status} in ${ms} ms).`
+          : `Router responded HTTP ${resp.status} in ${ms} ms.`
+      );
+    } catch (err) {
+      setStatusMsg(`Connection failed: ${(err as Error).message}`);
+    } finally {
+      setTesting(false);
+    }
+  };
 
   const setMode = (mode: InferenceMode) => {
     const next = { ...draft, mode };
@@ -153,6 +183,9 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 4 }}>
               <button type="submit" className="btn primary">Save on this device</button>
+              <button type="button" className="btn" onClick={handleTestConnection} disabled={testing}>
+                {testing ? 'Testing…' : 'Test connection'}
+              </button>
               <button type="button" className="btn" onClick={handleDelete}>Delete profile</button>
             </div>
             {statusMsg && <p role="status" style={{ margin: 0, fontSize: 13, color: 'var(--mint)' }}>{statusMsg}</p>}

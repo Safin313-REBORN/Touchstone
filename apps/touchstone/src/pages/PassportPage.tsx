@@ -10,6 +10,24 @@ interface PassportPageProps {
 export const PassportPage: React.FC<PassportPageProps> = ({ report, onNavigate }) => {
   const [sigValid, setSigValid] = useState<boolean | null>(null);
   const [copied, setCopied] = useState(false);
+  const [verifyInput, setVerifyInput] = useState('');
+  const [verifyResult, setVerifyResult] = useState<{ ok: boolean; msg: string } | null>(null);
+
+  const handleVerifyPaste = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const parsed = JSON.parse(verifyInput) as PassportReport;
+      const valid = await verifyPassport(parsed);
+      setVerifyResult({
+        ok: valid,
+        msg: valid
+          ? `Valid Ed25519 signature for "${parsed.networkName}" (${parsed.score}/100 · ${parsed.verdict}).`
+          : 'Signature verification failed — report may have been modified.'
+      });
+    } catch (err) {
+      setVerifyResult({ ok: false, msg: `Invalid JSON: ${(err as Error).message}` });
+    }
+  };
 
   useEffect(() => {
     if (!report) {
@@ -178,6 +196,36 @@ export const PassportPage: React.FC<PassportPageProps> = ({ report, onNavigate }
                 Download JSON
               </button>
             </div>
+          </div>
+
+          <div className="glass" style={{ padding: 20 }}>
+            <p className="eyebrow">Verify any Passport JSON</p>
+            <form onSubmit={handleVerifyPaste} style={{ display: 'grid', gap: 8 }}>
+              <label htmlFor="verify-passport-json" className="sr-only">Paste Passport JSON</label>
+              <textarea
+                id="verify-passport-json"
+                rows={3}
+                value={verifyInput}
+                onChange={(e) => setVerifyInput(e.target.value)}
+                placeholder='{"version":"0.1","signature":{...}}'
+                style={{
+                  width: '100%',
+                  padding: 10,
+                  borderRadius: 12,
+                  border: '1px solid rgba(255,255,255,0.22)',
+                  background: 'rgba(11,13,16,0.75)',
+                  color: '#FFFFFF',
+                  fontFamily: 'JetBrains Mono, monospace',
+                  fontSize: 11
+                }}
+              />
+              <button type="submit" className="btn">Verify Ed25519 Signature</button>
+              {verifyResult && (
+                <p role="status" style={{ margin: 0, fontSize: 12, color: verifyResult.ok ? 'var(--mint)' : 'var(--rose)' }}>
+                  {verifyResult.msg}
+                </p>
+              )}
+            </form>
           </div>
         </aside>
       </div>

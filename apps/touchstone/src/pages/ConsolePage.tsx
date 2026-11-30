@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { lookupRuleKnowledge, type PassportReport } from '@touchstone/core';
-import type { AuditStep, ByokProfile, ConsentRecord } from '../lib/runtimeClient';
+import { lookupRuleKnowledge, type GraphAnalysis, type PassportReport } from '@touchstone/core';
+import type { AuditHistoryEntry, AuditStep, ByokProfile, ConsentRecord } from '../lib/runtimeClient';
+import { NetworkGraph } from '../components/NetworkGraph';
 import type { RouteId } from '../components/Navbar';
 
 interface ConsolePageProps {
@@ -11,6 +12,10 @@ interface ConsolePageProps {
   error: string | null;
   steps: AuditStep[];
   report: PassportReport | null;
+  graph?: GraphAnalysis;
+  pinChanged: boolean | null;
+  history: AuditHistoryEntry[];
+  onClearHistory: () => void;
   explanation: string;
   origins: ConsentRecord[];
   byok: ByokProfile;
@@ -25,6 +30,10 @@ export const ConsolePage: React.FC<ConsolePageProps> = ({
   error,
   steps,
   report,
+  graph,
+  pinChanged,
+  history,
+  onClearHistory,
   explanation,
   origins,
   byok,
@@ -205,8 +214,15 @@ export const ConsolePage: React.FC<ConsolePageProps> = ({
               }}
             >
               <strong style={{ color: 'var(--brass)' }}>Concierge summary:</strong> {explanation}
+              {pinChanged !== null && (
+                <span className={`tag ${pinChanged ? 'warn' : 'ok'}`} style={{ marginLeft: 10 }}>
+                  {pinChanged ? 'Pins changed since last audit' : 'Pins unchanged'}
+                </span>
+              )}
             </div>
           )}
+
+          {report && <NetworkGraph graph={graph} networkName={report.networkName} />}
 
           <div style={{ display: 'grid', gap: 12 }}>
             {filteredFindings.map((f, idx) => (
@@ -374,6 +390,50 @@ export const ConsolePage: React.FC<ConsolePageProps> = ({
               Download JSON
             </button>
           </div>
+
+          {history.length > 0 && (
+            <div style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid rgba(255,255,255,0.12)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                <p className="eyebrow" style={{ margin: 0 }}>Recent audits</p>
+                <button
+                  type="button"
+                  onClick={onClearHistory}
+                  style={{ background: 'none', border: 'none', color: 'var(--text-60)', fontSize: 12, cursor: 'pointer' }}
+                >
+                  Clear
+                </button>
+              </div>
+              <div style={{ display: 'grid', gap: 6 }}>
+                {history.slice(0, 4).map((h) => (
+                  <button
+                    key={h.targetUrl}
+                    type="button"
+                    onClick={() => onRunAudit(h.targetUrl)}
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      padding: '8px 10px',
+                      borderRadius: 12,
+                      background: 'rgba(255,255,255,0.04)',
+                      border: '1px solid rgba(255,255,255,0.1)',
+                      color: 'inherit',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                      fontSize: 12
+                    }}
+                  >
+                    <span className="mono" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 200 }}>
+                      {h.networkName}
+                    </span>
+                    <span className={`tag ${h.verdict === 'pass' ? 'ok' : h.verdict === 'use_with_care' ? 'warn' : 'bad'}`}>
+                      {h.score}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </aside>
       </div>
     </div>

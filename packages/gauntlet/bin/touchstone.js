@@ -2,13 +2,68 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { auditSiteBundle } from '@touchstone/core';
 import { runGauntlet, TouchstoneRuntimeAdapter } from '../dist/index.js';
 
 const args = process.argv.slice(2);
 const cmd = args[0];
 
+if (cmd === 'audit') {
+  const targetUrl = args[1];
+  if (!targetUrl) {
+    console.error('Usage: touchstone audit <https-url-to-manifest-or-network>');
+    process.exit(1);
+  }
+  const parsed = new URL(targetUrl);
+  const parts = parsed.pathname.split('/').filter(Boolean);
+  let baseUrl = parsed.origin;
+  let requestedNetwork;
+  if (parts.length > 0 && !targetUrl.endsWith('agent-manifest.json')) {
+    requestedNetwork = parts[parts.length - 1];
+    const baseParts = parts.slice(0, -1);
+    baseUrl = `${parsed.origin}${baseParts.length ? '/' + baseParts.join('/') : ''}`;
+  } else if (targetUrl.endsWith('agent-manifest.json')) {
+    baseUrl = targetUrl.replace(/\/agent-manifest\.json$/, '');
+  }
+  let manResp = await fetch(`${baseUrl}/agent-manifest.json`);
+  if (!manResp.ok && baseUrl !== parsed.origin) {
+    baseUrl = parsed.origin;
+    manResp = await fetch(`${baseUrl}/agent-manifest.json`);
+  }
+  if (!manResp.ok) {
+    throw new Error(`HTTP ${manResp.status} fetching ${baseUrl}/agent-manifest.json`);
+  }
+  const manifestRaw = await manResp.text();
+  const man = JSON.parse(manifestRaw);
+  const entry = man.networks?.find((n) => n.name === requestedNetwork) || man.networks?.[0];
+  if (!entry) throw new Error('No matching network in manifest');
+  const netUrl = new URL(entry.hocon, `${baseUrl}/`).toString();
+  const networkRaw = await (await fetch(netUrl)).text();
+  let linksRaw = null;
+  try {
+    const lr = await fetch(`${baseUrl}/links.json`);
+    if (lr.ok) linksRaw = await lr.text();
+  } catch {
+    // optional
+  }
+  const out = await auditSiteBundle({
+    targetUrl,
+    requestedNetwork,
+    manifestRaw,
+    networkRaw,
+    linksRaw,
+    corsVerified: true
+  });
+  console.log(`Touchstone Audit (${out.report.networkName}): ${out.report.score}/100 (${out.report.verdict})`);
+  for (const f of out.findings) {
+    console.log(`  [${f.severity.toUpperCase()}] ${f.id} — ${f.title}`);
+  }
+  if (out.report.verdict === 'fail') process.exit(1);
+  process.exit(0);
+}
+
 if (cmd !== 'gauntlet') {
-  console.error('Usage: touchstone gauntlet [--adapter ./my-adapter.js] [--fixtures <url-or-dir>]');
+  console.error('Usage:\n  touchstone gauntlet [--adapter ./my-adapter.js] [--fixtures <url-or-dir>]\n  touchstone audit <url>');
   process.exit(1);
 }
 
