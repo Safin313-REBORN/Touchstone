@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { ROUTE_META, type RouteId } from '../lib/routes';
 
-export type RouteId = 'landing' | 'console' | 'gauntlet' | 'passport' | 'kit' | 'docs' | 'settings' | 'legal';
+export type { RouteId };
 
 interface NavbarProps {
   route: RouteId;
@@ -90,7 +91,7 @@ export const Navbar: React.FC<NavbarProps> = ({ route, onNavigate }) => {
           aria-label="Primary navigation"
         >
           <a
-            href="#/"
+            href="/"
             className="nav-brand"
             aria-label="Touchstone home"
             onClick={(e) => handleNav('landing', e)}
@@ -132,7 +133,7 @@ export const Navbar: React.FC<NavbarProps> = ({ route, onNavigate }) => {
             {NAV_ITEMS.map((item) => (
               <a
                 key={item.id}
-                href={`#/${item.id}`}
+                href={ROUTE_META[item.id].path}
                 className="nav-link"
                 aria-current={route === item.id ? 'page' : undefined}
                 onMouseEnter={(e) => moveHighlight(e.currentTarget)}
@@ -193,7 +194,7 @@ export const Navbar: React.FC<NavbarProps> = ({ route, onNavigate }) => {
           {NAV_ITEMS.map((item) => (
             <a
               key={item.id}
-              href={`#/${item.id}`}
+              href={ROUTE_META[item.id].path}
               className="mobile-sheet-link"
               aria-current={route === item.id ? 'page' : undefined}
               onClick={(e) => handleNav(item.id, e)}
@@ -202,7 +203,7 @@ export const Navbar: React.FC<NavbarProps> = ({ route, onNavigate }) => {
             </a>
           ))}
           <a
-            href="#/settings"
+            href="/settings"
             className="mobile-sheet-link"
             aria-current={route === 'settings' ? 'page' : undefined}
             onClick={(e) => handleNav('settings', e)}

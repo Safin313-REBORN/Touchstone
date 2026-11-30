@@ -23,9 +23,13 @@ function startOrigin(port, rootDir, label) {
       filePath = path.join(filePath, 'index.html');
     }
     if (!fs.existsSync(filePath)) {
-      res.writeHead(404, { 'Access-Control-Allow-Origin': '*' });
-      res.end('Not found');
-      return;
+      if (port === 4173 && !path.extname(urlPath)) {
+        filePath = path.join(rootDir, 'index.html');
+      } else {
+        res.writeHead(404, { 'Access-Control-Allow-Origin': '*' });
+        res.end('Not found');
+        return;
+      }
     }
     const ext = path.extname(filePath);
     res.writeHead(200, {

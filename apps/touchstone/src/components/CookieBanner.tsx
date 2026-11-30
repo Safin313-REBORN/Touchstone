@@ -59,7 +59,7 @@ export const CookieBanner: React.FC<CookieBannerProps> = ({ onNavigate }) => {
         <strong style={{ color: 'var(--text-100)' }}>Zero tracking cookies.</strong> Touchstone uses only essential
         origin-scoped browser storage when you save BYOK settings or audit history.{' '}
         <a
-          href="#/legal"
+          href="/legal"
           onClick={(e) => {
             e.preventDefault();
             onNavigate('legal');

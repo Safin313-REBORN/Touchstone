@@ -1,0 +1,22 @@
+# Touchstone
+
+> Open-source open agentic website that audits other agentic websites against Open Agentic Web MVP Profile 0.2, tests runtimes against 9 static fixtures, and issues SHA-256 pinned, Ed25519-signed Passport reports.
+
+## Pages
+- [Home](https://touchstone-chi-two.vercel.app/): Overview of Touchstone, Scout/Auditor/Prober/Notary pipeline, and quick audit launcher.
+- [Audit Console](https://touchstone-chi-two.vercel.app/audit): Consent-gated browser audit console with topology graph, 18-signature heuristic threat scanner, and Concierge Q&A.
+- [Runtime Gauntlet](https://touchstone-chi-two.vercel.app/gauntlet): 9-fixture runtime conformance suite hosted on https://touchstone-fixtures.vercel.app/.
+- [Passport](https://touchstone-chi-two.vercel.app/passport): Printable verification certificate with SHA-256 pins, Ed25519 signature verifier, and SVG badge.
+- [Open Kit](https://touchstone-chi-two.vercel.app/open-kit): Reusable `@touchstone/core` and `@touchstone/gauntlet` packages, schemas, and API reference.
+- [Docs & Knowledge Base](https://touchstone-chi-two.vercel.app/docs): MVP Profile 0.2 rules, threat models, benchmark baselines, and IndexedDB intel store.
+- [Settings](https://touchstone-chi-two.vercel.app/settings): Optional BYOK model configuration and session consent log.
+- [Trust & Legal](https://touchstone-chi-two.vercel.app/legal): Privacy policy, terms of service, cookie policy, refund policy, business details, and data deletion.
+
+## Machine-Readable Endpoints
+- `GET /agent-manifest.json`: Open Agentic Web manifest (`touchstone_desk`, `touchstone_check`).
+- `GET /api/health`: Service status and pinned spec commit (`e4a8727d5c6807233b8976f28494bbdac7bc1c6e`).
+- `GET /api/knowledge`: Queryable MVP Profile 0.2 rules and remediations.
+- `GET /api/corpus`: 18 threat signatures and 8 benchmark site profiles.
+- `POST /api/audit`: SSRF-guarded server-side audit endpoint.
+- `POST /api/verify-passport`: Ed25519 Passport signature verification.
+- `POST /api/mcp`: JSON-RPC 2.0 MCP facade (`assess_peer`, `lookup_spec_rule`, `verify_passport`).

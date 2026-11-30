@@ -5,7 +5,18 @@ export default defineConfig({
   plugins: [react()],
   build: {
     outDir: 'dist',
-    emptyOutDir: true
+    emptyOutDir: true,
+    sourcemap: false,
+    assetsInlineLimit: 0,
+    minify: 'esbuild',
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          react: ['react', 'react-dom'],
+          touchstone: ['@touchstone/core', '@touchstone/gauntlet']
+        }
+      }
+    }
   },
   server: {
     headers: {

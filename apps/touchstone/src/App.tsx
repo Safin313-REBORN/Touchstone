@@ -2,8 +2,10 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { GraphAnalysis, PassportReport } from '@touchstone/core';
 import { LiquidBackground } from './components/LiquidBackground';
 import { Navbar, type RouteId } from './components/Navbar';
+import { Breadcrumbs } from './components/Breadcrumbs';
 import { ConsentModal, type ConsentPromptRequest } from './components/ConsentModal';
 import { CookieBanner } from './components/CookieBanner';
+import { parseLocationToRoute, ROUTE_META, SITE_ORIGIN } from './lib/routes';
 import {
   clearAuditHistory,
   loadAuditHistory,
@@ -23,16 +25,10 @@ import { PassportPage } from './pages/PassportPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { DocsKitPage } from './pages/DocsKitPage';
 import { LegalTrustPage } from './pages/LegalTrustPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 
 function getInitialRoute(): RouteId {
-  const hash = window.location.hash.replace(/^#\/?/, '');
-  if (['console', 'gauntlet', 'passport', 'kit', 'docs', 'settings', 'legal'].includes(hash)) {
-    return hash as RouteId;
-  }
-  if (['privacy', 'terms', 'cookies', 'deletion'].includes(hash)) {
-    return 'legal';
-  }
-  return 'landing';
+  return parseLocationToRoute(window.location.pathname, window.location.hash);
 }
 
 export const App: React.FC = () => {
@@ -74,14 +70,49 @@ export const App: React.FC = () => {
   const consentResolverRef = useRef<((allowed: boolean) => void) | null>(null);
 
   useEffect(() => {
-    const onHash = () => setRoute(getInitialRoute());
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    const onPop = () => setRoute(getInitialRoute());
+    window.addEventListener('popstate', onPop);
+    window.addEventListener('hashchange', onPop);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      window.removeEventListener('hashchange', onPop);
+    };
   }, []);
+
+  useEffect(() => {
+    const meta = ROUTE_META[route];
+    document.title = meta.title;
+    const canonicalUrl = `${SITE_ORIGIN}${meta.path}`;
+    const descEl = document.querySelector('meta[name="description"]');
+    if (descEl) descEl.setAttribute('content', meta.description);
+    const canonEl = document.querySelector('link[rel="canonical"]');
+    if (canonEl) canonEl.setAttribute('href', canonicalUrl);
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.setAttribute('content', meta.title);
+    const ogDesc = document.querySelector('meta[property="og:description"]');
+    if (ogDesc) ogDesc.setAttribute('content', meta.description);
+    const ogUrl = document.querySelector('meta[property="og:url"]');
+    if (ogUrl) ogUrl.setAttribute('content', canonicalUrl);
+
+    let robotsEl = document.querySelector('meta[name="robots"]');
+    if (route === 'not_found') {
+      if (!robotsEl) {
+        robotsEl = document.createElement('meta');
+        robotsEl.setAttribute('name', 'robots');
+        document.head.appendChild(robotsEl);
+      }
+      robotsEl.setAttribute('content', 'noindex, follow');
+    } else if (robotsEl) {
+      robotsEl.remove();
+    }
+  }, [route]);
 
   const navigate = useCallback((next: RouteId) => {
     setRoute(next);
-    window.location.hash = next === 'landing' ? '#/' : `#/${next}`;
+    const targetPath = ROUTE_META[next].path;
+    if (window.location.pathname !== targetPath || window.location.hash) {
+      window.history.pushState(null, '', targetPath);
+    }
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
@@ -102,7 +133,9 @@ export const App: React.FC = () => {
     async (url: string) => {
       setTargetUrl(url);
       setRoute('console');
-      window.location.hash = '#/console';
+      if (window.location.pathname !== '/audit') {
+        window.history.pushState(null, '', '/audit');
+      }
       setRunning(true);
       setAuditError(null);
       try {
@@ -140,6 +173,7 @@ export const App: React.FC = () => {
         <Navbar route={route} onNavigate={navigate} />
 
         <div id="main-content" style={{ flex: 1 }}>
+          <Breadcrumbs route={route} onNavigate={navigate} />
           {route === 'landing' && (
             <LandingPage onNavigate={navigate} onStartAudit={handleRunAudit} />
           )}
@@ -196,6 +230,9 @@ export const App: React.FC = () => {
               }}
             />
           )}
+          {route === 'not_found' && (
+            <NotFoundPage onNavigate={navigate} />
+          )}
         </div>
 
         <footer className="container no-print" style={{ paddingTop: 24, paddingBottom: 40, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16, color: 'var(--text-78)', fontSize: 13, borderTop: '1px solid rgba(255,255,255,0.1)' }}>
@@ -210,7 +247,7 @@ export const App: React.FC = () => {
             ].map((l) => (
               <a
                 key={l.id}
-                href={`#/${l.id}`}
+                href={`/${l.id}`}
                 onClick={(e) => {
                   e.preventDefault();
                   navigate('legal');
