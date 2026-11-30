@@ -369,7 +369,7 @@ export const App: React.FC = () => {
       </div>
 
       <FloatingControls />
-      <OnboardingModal forceOpen={onboardingOpen} onCloseForce={() => setOnboardingOpen(false)} onNavigate={navigate} />
+      <OnboardingModal forceOpen={onboardingOpen} isLanding={route === 'landing'} onCloseForce={() => setOnboardingOpen(false)} onNavigate={navigate} />
       <SiteSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} onNavigate={navigate} />
       <CookieBanner onNavigate={navigate} />
       <ConsentModal request={consentPrompt} onDecision={handleConsentDecision} />

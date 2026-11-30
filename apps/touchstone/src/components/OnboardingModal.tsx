@@ -5,6 +5,7 @@ const ONBOARDING_KEY = 'touchstone_onboarding_done_v1';
 
 interface OnboardingModalProps {
   forceOpen?: boolean;
+  isLanding?: boolean;
   onCloseForce?: () => void;
   onNavigate: (route: RouteId) => void;
 }
@@ -30,7 +31,7 @@ const STEPS = [
   }
 ];
 
-export const OnboardingModal: React.FC<OnboardingModalProps> = ({ forceOpen, onCloseForce, onNavigate }) => {
+export const OnboardingModal: React.FC<OnboardingModalProps> = ({ forceOpen, isLanding, onCloseForce, onNavigate }) => {
   const [dismissed, setDismissed] = useState(() => {
     try {
       return localStorage.getItem(ONBOARDING_KEY) === '1';
@@ -40,7 +41,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ forceOpen, onC
   });
   const [step, setStep] = useState(0);
 
-  const visible = forceOpen || !dismissed;
+  const visible = forceOpen || (Boolean(isLanding) && !dismissed);
   if (!visible) return null;
 
   const close = () => {
