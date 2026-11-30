@@ -59,6 +59,7 @@ export const GauntletPage: React.FC<GauntletPageProps> = ({
             }}
           />
           <button type="button" className="btn primary" onClick={handleRunAll} disabled={running}>
+            {running && <span className="spinner" aria-hidden="true" />}
             {running ? 'Running 9 fixtures…' : 'Run all 9'}
           </button>
         </div>

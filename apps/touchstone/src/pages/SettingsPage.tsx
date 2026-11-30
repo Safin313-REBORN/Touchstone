@@ -24,12 +24,23 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 }) => {
   const [draft, setDraft] = useState<ByokProfile>(byok);
   const [formConsent, setFormConsent] = useState(false);
-  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [showKey, setShowKey] = useState(false);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [statusMsg, setStatusMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [testing, setTesting] = useState(false);
+
+  const utmData = (() => {
+    try {
+      const raw = sessionStorage.getItem('touchstone_utm_v1');
+      return raw ? (JSON.parse(raw) as Record<string, string>) : null;
+    } catch {
+      return null;
+    }
+  })();
 
   const handleTestConnection = async () => {
     if (!draft.routerUrl) {
-      setStatusMsg('Enter a Router base URL first.');
+      setStatusMsg({ ok: false, text: 'Enter a Router base URL first.' });
       return;
     }
     setTesting(true);
@@ -44,13 +55,14 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
         credentials: 'omit'
       });
       const ms = Math.round(performance.now() - t0);
-      setStatusMsg(
-        resp.ok
+      setStatusMsg({
+        ok: resp.ok,
+        text: resp.ok
           ? `Router reachable (HTTP ${resp.status} in ${ms} ms).`
           : `Router responded HTTP ${resp.status} in ${ms} ms.`
-      );
+      });
     } catch (err) {
-      setStatusMsg(`Connection failed: ${(err as Error).message}`);
+      setStatusMsg({ ok: false, text: `Connection failed: ${(err as Error).message}` });
     } finally {
       setTesting(false);
     }
@@ -67,7 +79,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
     e.preventDefault();
     saveByokProfile(draft);
     onChangeByok(draft);
-    setStatusMsg('Saved in this origin’s localStorage.');
+    setStatusMsg({ ok: true, text: 'Saved in this origin’s localStorage.' });
   };
 
   const handleDelete = () => {
@@ -80,7 +92,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
     };
     setDraft(reset);
     onChangeByok(reset);
-    setStatusMsg('Deleted stored BYOK profile.');
+    setConfirmDeleteOpen(false);
+    setStatusMsg({ ok: true, text: 'Deleted stored BYOK profile.' });
   };
 
   return (
@@ -162,24 +175,35 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               <label htmlFor="byok-key" style={{ display: 'block', marginBottom: 6, fontWeight: 600 }}>
                 API key
               </label>
-              <input
-                id="byok-key"
-                type="password"
-                value={draft.apiKey}
-                onChange={(e) => setDraft({ ...draft, apiKey: e.target.value })}
-                placeholder="Enter your router API key"
-                style={{
-                  width: '100%',
-                  minHeight: 44,
-                  padding: '0 14px',
-                  borderRadius: 12,
-                  border: '1.5px solid rgba(255,255,255,0.25)',
-                  background: 'rgba(11,13,16,0.75)',
-                  color: '#FFFFFF',
-                  fontFamily: 'JetBrains Mono, monospace',
-                  fontSize: 13
-                }}
-              />
+              <div style={{ display: 'flex', gap: 8 }}>
+                <input
+                  id="byok-key"
+                  type={showKey ? 'text' : 'password'}
+                  value={draft.apiKey}
+                  onChange={(e) => setDraft({ ...draft, apiKey: e.target.value })}
+                  placeholder="Enter your router API key"
+                  style={{
+                    flex: 1,
+                    minHeight: 44,
+                    padding: '0 14px',
+                    borderRadius: 12,
+                    border: '1.5px solid rgba(255,255,255,0.25)',
+                    background: 'rgba(11,13,16,0.75)',
+                    color: '#FFFFFF',
+                    fontFamily: 'JetBrains Mono, monospace',
+                    fontSize: 13
+                  }}
+                />
+                <button
+                  type="button"
+                  className="btn"
+                  aria-pressed={showKey}
+                  aria-label={showKey ? 'Hide API key' : 'Show API key'}
+                  onClick={() => setShowKey((s) => !s)}
+                >
+                  {showKey ? 'Hide' : 'Show'}
+                </button>
+              </div>
             </div>
 
             <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: 13, color: 'var(--text-78)', cursor: 'pointer' }}>
@@ -199,11 +223,16 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 4 }}>
               <button type="submit" className="btn primary" disabled={!formConsent}>Save on this device</button>
               <button type="button" className="btn" onClick={handleTestConnection} disabled={testing}>
+                {testing && <span className="spinner" aria-hidden="true" />}
                 {testing ? 'Testing…' : 'Test connection'}
               </button>
-              <button type="button" className="btn" onClick={handleDelete}>Delete profile</button>
+              <button type="button" className="btn" onClick={() => setConfirmDeleteOpen(true)}>Delete profile</button>
             </div>
-            {statusMsg && <p role="status" style={{ margin: 0, fontSize: 13, color: 'var(--mint)' }}>{statusMsg}</p>}
+            {statusMsg && (
+              <p role={statusMsg.ok ? 'status' : 'alert'} style={{ margin: 0, fontSize: 13, color: statusMsg.ok ? 'var(--mint)' : 'var(--rose)' }}>
+                {statusMsg.text}
+              </p>
+            )}
           </form>
 
           <div style={{ marginTop: 22, paddingTop: 18, borderTop: '1px solid rgba(255,255,255,0.14)', display: 'grid', gap: 8 }}>
@@ -268,9 +297,41 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               />
               Enable experimental &lt;canvas&gt; metaball background (default off)
             </label>
+            {utmData && (
+              <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid rgba(255,255,255,0.12)', fontSize: 12, color: 'var(--text-60)' }}>
+                <strong>Session UTM parameters (local only):</strong>{' '}
+                <span className="mono">{JSON.stringify(utmData)}</span>
+              </div>
+            )}
           </section>
         </div>
       </div>
+
+      {confirmDeleteOpen && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 520,
+            background: 'rgba(11,13,16,0.75)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16
+          }}
+        >
+          <div role="dialog" aria-modal="true" aria-labelledby="confirm-del-title" className="glass" style={{ maxWidth: 420, width: '100%', padding: 24 }}>
+            <h2 id="confirm-del-title" style={{ margin: '0 0 8px', fontSize: 22 }}>Delete BYOK profile?</h2>
+            <p style={{ margin: '0 0 18px', fontSize: 14, color: 'var(--text-78)' }}>
+              This removes your saved router URL, model, and API key from this browser&apos;s localStorage.
+            </p>
+            <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+              <button type="button" className="btn" onClick={() => setConfirmDeleteOpen(false)}>Cancel</button>
+              <button type="button" className="btn primary" onClick={handleDelete}>Confirm delete</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

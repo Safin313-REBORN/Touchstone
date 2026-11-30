@@ -6,6 +6,9 @@ export type { RouteId };
 interface NavbarProps {
   route: RouteId;
   onNavigate: (route: RouteId) => void;
+  theme: 'dark' | 'light';
+  onToggleTheme: () => void;
+  onOpenSearch: () => void;
 }
 
 const NAV_ITEMS: Array<{ id: RouteId; label: string }> = [
@@ -16,7 +19,7 @@ const NAV_ITEMS: Array<{ id: RouteId; label: string }> = [
   { id: 'docs', label: 'Docs' }
 ];
 
-export const Navbar: React.FC<NavbarProps> = ({ route, onNavigate }) => {
+export const Navbar: React.FC<NavbarProps> = ({ route, onNavigate, theme, onToggleTheme, onOpenSearch }) => {
   const [condensed, setCondensed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [highlight, setHighlight] = useState<{ left: number; width: number; visible: boolean }>({
@@ -146,6 +149,26 @@ export const Navbar: React.FC<NavbarProps> = ({ route, onNavigate }) => {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <button
+              type="button"
+              className="btn"
+              style={{ minWidth: 44, minHeight: 40, padding: '0 12px', fontSize: 13 }}
+              aria-label="Search site"
+              title="Search (Ctrl+K)"
+              onClick={onOpenSearch}
+            >
+              Search
+            </button>
+            <button
+              type="button"
+              className="btn"
+              style={{ minWidth: 44, minHeight: 40, padding: '0 12px', fontSize: 13 }}
+              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+              aria-pressed={theme === 'light'}
+              onClick={onToggleTheme}
+            >
+              {theme === 'dark' ? 'Light' : 'Dark'}
+            </button>
             <button
               type="button"
               className="nav-cta nav-desktop-cta"

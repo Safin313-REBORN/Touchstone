@@ -8,8 +8,18 @@ interface LandingPageProps {
 
 export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate, onStartAudit }) => {
   const [urlInput, setUrlInput] = useState(() =>
-    typeof window !== 'undefined' ? `${window.location.origin}/agents/touchstone_desk` : 'https://touchstone.example/agents/touchstone_desk'
+    typeof window !== 'undefined' ? `${window.location.origin}/agents/touchstone_desk` : 'https://touchstone-chi-two.vercel.app/agents/touchstone_desk'
   );
+  const [copiedLinks, setCopiedLinks] = useState(false);
+
+  const linksSnippet = `{
+  "version": 1,
+  "networks": {
+    "my_concierge": {
+      "touchstone": "https://touchstone-chi-two.vercel.app/agents/touchstone_check"
+    }
+  }
+}`;
 
   useEffect(() => {
     const els = Array.from(document.querySelectorAll<HTMLElement>('.reveal-item'));
@@ -236,30 +246,74 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate, onStartAud
                 Explore Open Kit
               </button>
             </div>
-            <pre
-              className="mono"
-              style={{
-                margin: 0,
-                padding: 20,
-                borderRadius: 20,
-                background: 'rgba(11, 13, 16, 0.72)',
-                border: '1px solid rgba(255, 255, 255, 0.14)',
-                fontSize: 13,
-                overflowX: 'auto',
-                color: '#E5ECF4'
-              }}
-            >
-{`// links.json on your site
-{
-  "version": 1,
-  "networks": {
-    "my_concierge": {
-      "touchstone": "https://touchstone.example/agents/touchstone_check"
-    }
-  }
-}`}
-            </pre>
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
+                <button
+                  type="button"
+                  className="btn"
+                  style={{ minHeight: 36, padding: '0 14px', fontSize: 12 }}
+                  onClick={() => {
+                    navigator.clipboard?.writeText(linksSnippet).then(() => {
+                      setCopiedLinks(true);
+                      setTimeout(() => setCopiedLinks(false), 2000);
+                    }).catch(() => {});
+                  }}
+                >
+                  {copiedLinks ? 'Copied' : 'Copy links.json'}
+                </button>
+              </div>
+              <pre
+                className="mono"
+                style={{
+                  margin: 0,
+                  padding: 20,
+                  borderRadius: 20,
+                  background: 'rgba(11, 13, 16, 0.72)',
+                  border: '1px solid rgba(255, 255, 255, 0.14)',
+                  fontSize: 13,
+                  overflowX: 'auto',
+                  color: '#E5ECF4'
+                }}
+              >
+                {`// links.json on your site\n${linksSnippet}`}
+              </pre>
+            </div>
           </div>
+        </div>
+      </section>
+
+      {/* Expandable FAQ */}
+      <section className="container" style={{ paddingBottom: 96 }} aria-labelledby="faq-heading">
+        <p className="eyebrow">Frequently Asked Questions</p>
+        <h2 id="faq-heading" style={{ fontSize: 'clamp(28px, 3.6vw, 44px)', margin: '0 0 28px' }}>
+          How Touchstone works
+        </h2>
+        <div style={{ display: 'grid', gap: 12 }}>
+          {[
+            {
+              q: 'Does Touchstone work without an API key?',
+              a: 'Yes. All schema, graph cycle, policy, and 18-signature heuristic checks run deterministically in your browser with no API key. An optional BYOK router only adds plain-language explanations.'
+            },
+            {
+              q: 'Can an audited site or peer see my BYOK key?',
+              a: 'No. Your key stays in origin-scoped localStorage and is sent only in the Authorization header to the router URL you configured — never to audited sites, peers, traces, or Passports.'
+            },
+            {
+              q: 'What does an Ed25519 Passport prove?',
+              a: 'It proves which browser key issued the report and pins the exact SHA-256 hashes of agent-manifest.json, the network definition, and links.json at that moment. It never guarantees that a site is safe.'
+            },
+            {
+              q: 'How do I run the 9-fixture Gauntlet in CI?',
+              a: 'Run `npx touchstone gauntlet --adapter ./my-adapter.js` from @touchstone/gauntlet, or open /gauntlet in your browser to test against the 9 static fixtures on Origin 2.'
+            }
+          ].map((item) => (
+            <details key={item.q} className="glass" style={{ padding: '16px 22px' }}>
+              <summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: 16, minHeight: 32 }}>
+                {item.q}
+              </summary>
+              <p style={{ margin: '10px 0 0', color: 'var(--text-78)', fontSize: 15 }}>{item.a}</p>
+            </details>
+          ))}
         </div>
       </section>
     </div>

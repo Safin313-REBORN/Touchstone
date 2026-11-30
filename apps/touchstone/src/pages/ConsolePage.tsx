@@ -141,6 +141,7 @@ export const ConsolePage: React.FC<ConsolePageProps> = ({
               }}
             />
             <button type="submit" className="btn primary" disabled={running}>
+              {running && <span className="spinner" aria-hidden="true" />}
               {running ? 'Auditing…' : 'Run Audit'}
             </button>
           </form>

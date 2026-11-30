@@ -5,6 +5,9 @@ import { Navbar, type RouteId } from './components/Navbar';
 import { Breadcrumbs } from './components/Breadcrumbs';
 import { ConsentModal, type ConsentPromptRequest } from './components/ConsentModal';
 import { CookieBanner } from './components/CookieBanner';
+import { ScrollProgress } from './components/ScrollProgress';
+import { FloatingControls } from './components/FloatingControls';
+import { SiteSearchModal } from './components/SiteSearchModal';
 import { parseLocationToRoute, ROUTE_META, SITE_ORIGIN } from './lib/routes';
 import {
   clearAuditHistory,
@@ -33,6 +36,14 @@ function getInitialRoute(): RouteId {
 
 export const App: React.FC = () => {
   const [route, setRoute] = useState<RouteId>(getInitialRoute);
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    try {
+      return localStorage.getItem('touchstone_theme_v1') === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
+  const [searchOpen, setSearchOpen] = useState(false);
   const [metaballs, setMetaballs] = useState(() =>
     typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('metaballs') === '1'
   );
@@ -68,6 +79,43 @@ export const App: React.FC = () => {
 
   const [consentPrompt, setConsentPrompt] = useState<ConsentPromptRequest | null>(null);
   const consentResolverRef = useRef<((allowed: boolean) => void) | null>(null);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem('touchstone_theme_v1', theme);
+    } catch {
+      // ignore
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const utmKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+    const captured: Record<string, string> = {};
+    for (const k of utmKeys) {
+      const v = params.get(k);
+      if (v) captured[k] = v;
+    }
+    if (Object.keys(captured).length > 0) {
+      try {
+        sessionStorage.setItem('touchstone_utm_v1', JSON.stringify(captured));
+      } catch {
+        // ignore
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((s) => !s);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   useEffect(() => {
     const onPop = () => setRoute(getInitialRoute());
@@ -168,9 +216,16 @@ export const App: React.FC = () => {
 
   return (
     <>
+      <ScrollProgress />
       <LiquidBackground metaballs={metaballs} />
       <div className="page-shell">
-        <Navbar route={route} onNavigate={navigate} />
+        <Navbar
+          route={route}
+          onNavigate={navigate}
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+          onOpenSearch={() => setSearchOpen(true)}
+        />
 
         <div id="main-content" style={{ flex: 1 }}>
           <Breadcrumbs route={route} onNavigate={navigate} />
@@ -236,7 +291,7 @@ export const App: React.FC = () => {
         </div>
 
         <footer className="container no-print" style={{ paddingTop: 24, paddingBottom: 40, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16, color: 'var(--text-78)', fontSize: 13, borderTop: '1px solid rgba(255,255,255,0.1)' }}>
-          <span>© 2026 Touchstone · Open Agentic Web · Apache-2.0 · Free, no hidden fees</span>
+          <span>© 2026 Touchstone · Open Agentic Web · Apache-2.0 · Free, no hidden fees · Last updated: 30 Nov 2026</span>
           <nav aria-label="Legal and compliance" style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
             {[
               { id: 'privacy', label: 'Privacy Policy' },
@@ -261,6 +316,8 @@ export const App: React.FC = () => {
         </footer>
       </div>
 
+      <FloatingControls />
+      <SiteSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} onNavigate={navigate} />
       <CookieBanner onNavigate={navigate} />
       <ConsentModal request={consentPrompt} onDecision={handleConsentDecision} />
     </>
