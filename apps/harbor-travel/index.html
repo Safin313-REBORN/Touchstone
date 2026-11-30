@@ -223,8 +223,13 @@
     const sentCount = document.getElementById('sent-count');
     const linksPreview = document.getElementById('links-preview');
 
-    let touchstoneCheckUrl = 'http://127.0.0.1:4173/agents/touchstone_check';
-    let peerManifestUrl = 'http://127.0.0.1:4174/agent-cycle/agent-manifest.json';
+    const isLocal = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost';
+    let touchstoneCheckUrl = isLocal
+      ? 'http://127.0.0.1:4173/agents/touchstone_check'
+      : 'https://touchstone-app-three.vercel.app/agents/touchstone_check';
+    let peerManifestUrl = isLocal
+      ? 'http://127.0.0.1:4174/agent-cycle/agent-manifest.json'
+      : 'https://touchstone-fixtures.vercel.app/agent-cycle/agent-manifest.json';
 
     fetch('./links.json')
       .then((r) => r.json())

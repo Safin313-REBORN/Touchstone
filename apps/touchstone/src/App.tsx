@@ -33,7 +33,11 @@ export const App: React.FC = () => {
   const [targetUrl, setTargetUrl] = useState(() =>
     typeof window !== 'undefined' ? `${window.location.origin}/agents/touchstone_desk` : ''
   );
-  const [fixturesOrigin, setFixturesOrigin] = useState('http://127.0.0.1:4174');
+  const [fixturesOrigin, setFixturesOrigin] = useState(() =>
+    typeof window !== 'undefined' && (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')
+      ? 'http://127.0.0.1:4174'
+      : 'https://touchstone-fixtures.vercel.app'
+  );
   const [byok, setByok] = useState<ByokProfile>(() => loadByokProfile());
   const [running, setRunning] = useState(false);
   const [auditError, setAuditError] = useState<string | null>(null);
